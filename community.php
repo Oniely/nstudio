@@ -47,13 +47,13 @@ $communityActive = "active";
                     <div class="flex flex-col gap-5 w-[min(20rem,100%)]">
                         <h1 class="text-4xl font-semibold uppercase text-center">Our Vision</h1>
                         <!-- prettier-ignore -->
-                        <p class="whitespace-pre-line text-sm font-medium text-justify break-words">At Nstudio, we are more than just an e-commerce platform; we are the result of a passionate and dedicated team's commitment to revolutionize your shopping experience. As the brains behind the brand, we take pride in crafting an online haven for fashion enthusiasts where convenience and style seamlessly converge.</p>
+                        <p class="whitespace-pre-line text-sm font-medium text-justify break-words text-gray-700">At Nstudio, we are more than just an e-commerce platform; we are the result of a passionate and dedicated team's commitment to revolutionize your shopping experience. As the brains behind the brand, we take pride in crafting an online haven for fashion enthusiasts where convenience and style seamlessly converge.</p>
                     </div>
 
                     <div class="flex flex-col gap-5 w-[min(20rem,100%)]">
                         <h1 class="text-4xl font-semibold uppercase text-center">Our Mission</h1>
                         <!-- prettier-ignore -->
-                        <p class="whitespace-pre-line text-sm font-medium text-justify break-words">Our mission at Nstudio is clear - to redefine the way you experience fashion. We understand that your style is an extension of your personality, and we believe in making the latest trends easily accessible to you. Whether you prefer to shop from the comfort of your home or on the go, Nstudio is designed to cater to your fashion needs, 24/7.</p>
+                        <p class="whitespace-pre-line text-sm font-medium text-justify break-words text-gray-700">Our mission at Nstudio is clear - to redefine the way you experience fashion. We understand that your style is an extension of your personality, and we believe in making the latest trends easily accessible to you. Whether you prefer to shop from the comfort of your home or on the go, Nstudio is designed to cater to your fashion needs, 24/7.</p>
                     </div>
                 </div>
                 <div class="w-[min(20rem,100%)] max-h-full shrink-0">
@@ -70,7 +70,7 @@ $communityActive = "active";
                     <div class="flex flex-col gap-5 w-[min(20rem,100%)]">
                         <h1 class="text-4xl font-semibold uppercase text-start">Passion for Fashion</h1>
                         <!-- prettier-ignore -->
-                        <p class="whitespace-pre-line text-sm font-medium text-justify break-words">What sets Nstudio apart is our genuine passion for fashion. We aren't just selling clothes; we are curating a collection that reflects the latest trends, diverse styles, and timeless classics. Each piece on our platform is handpicked with care, ensuring that when you shop with Nstudio, you're investing in quality and style.</p>
+                        <p class="whitespace-pre-line text-sm font-medium text-justify break-words text-gray-700">What sets Nstudio apart is our genuine passion for fashion. We aren't just selling clothes; we are curating a collection that reflects the latest trends, diverse styles, and timeless classics. Each piece on our platform is handpicked with care, ensuring that when you shop with Nstudio, you're investing in quality and style.</p>
                     </div>
                 </div>
             </div>
@@ -81,7 +81,7 @@ $communityActive = "active";
                     <div class="flex flex-col gap-5 w-[min(20rem,100%)]">
                         <h1 class="text-4xl font-semibold uppercase text-start">User-Centered Design</h1>
                         <!-- prettier-ignore -->
-                        <p class="whitespace-pre-line text-sm font-medium text-justify break-words">At the core of our philosophy is a commitment to user-centered design. We've meticulously planned and developed our e-commerce platform with your needs in mind. From the sleek UI/UX design to the intricacies of wireframing, charting, and user flows, every aspect of Nstudio is optimized for a seamless and enjoyable shopping journey.</p>
+                        <p class="whitespace-pre-line text-sm font-medium text-justify break-words text-gray-700">At the core of our philosophy is a commitment to user-centered design. We've meticulously planned and developed our e-commerce platform with your needs in mind. From the sleek UI/UX design to the intricacies of wireframing, charting, and user flows, every aspect of Nstudio is optimized for a seamless and enjoyable shopping journey.</p>
                     </div>
                 </div>
                 <div class="w-[min(20rem,100%)] max-h-full shrink-0">
@@ -96,7 +96,7 @@ $communityActive = "active";
                 </h1>
             </div>
             <div class="flex justify-center items-center pt-[1rem] pb-[4rem] md:pt-0 md:pb-[3rem]">
-                <p class="w-[min(45rem,100%)] whitespace-pre-line text-sm font-medium text-justify break-words">At Nstudio, our success is driven by a team of dedicated professionals who are not just experts in their respective fields but also share a deep passion for fashion. Committed to delivering an unparalleled online shopping experience, we take pride in introducing the individuals who are shaping the future of Nstudio:</p>
+                <p class="w-[min(45rem,100%)] whitespace-pre-line text-sm font-medium text-justify break-words text-gray-700">At Nstudio, our success is driven by a team of dedicated professionals who are not just experts in their respective fields but also share a deep passion for fashion. Committed to delivering an unparalleled online shopping experience, we take pride in introducing the individuals who are shaping the future of Nstudio:</p>
             </div>
             <div class="flex flex-col justify-center items-center gap-[4rem] px-[12rem] md:px-0">
                 <!-- p1 -->
@@ -110,7 +110,7 @@ $communityActive = "active";
                             <p class="text-base font-medium italic">UI/UX Designer / Product Manager</p>
                         </div>
                         <div class="w-[25rem] xs:w-auto">
-                            <p class="whitespace-pre-line text-base font-medium text-justify break-words">As the creative force behind Nstudio, Japheth Gonzales, our UI/UX Designer and Product Manager, brings artistry to functionality. Ensuring meticulous project planning, Japheth's role is integral to making the website not only aesthetically pleasing but also seamlessly managed from start to finish.</p>
+                            <p class="whitespace-pre-line text-base font-medium text-justify break-words text-gray-700">As the creative force behind Nstudio, Japheth Gonzales, our UI/UX Designer and Product Manager, brings artistry to functionality. Ensuring meticulous project planning, Japheth's role is integral to making the website not only aesthetically pleasing but also seamlessly managed from start to finish.</p>
                         </div>
                     </div>
                 </div>
@@ -125,7 +125,7 @@ $communityActive = "active";
                             <p class="text-base font-medium italic">Backend Developer / Data Analyst</p>
                         </div>
                         <div class="w-[25rem] xs:w-auto">
-                            <p class="whitespace-pre-line text-base font-medium text-justify break-words">Denneil Jhune Flores, our Backend Developer and Data Analyst, is the architect of Nstudio's digital backbone. His expertise lies in managing data with precision, creating systems that work flawlessly, and prioritizing the convenience and security of administrators, suppliers, and data.</p>
+                            <p class="whitespace-pre-line text-base font-medium text-justify break-words text-gray-700">Denneil Jhune Flores, our Backend Developer and Data Analyst, is the architect of Nstudio's digital backbone. His expertise lies in managing data with precision, creating systems that work flawlessly, and prioritizing the convenience and security of administrators, suppliers, and data.</p>
                         </div>
                     </div>
                 </div>
@@ -140,7 +140,7 @@ $communityActive = "active";
                             <p class="text-base font-medium italic">Front/Backend Developer</p>
                         </div>
                         <div class="w-[25rem] xs:w-auto">
-                            <p class="whitespace-pre-line text-base font-medium text-justify break-words">Niel Angelo Gencaya, our Front/Backend Developer, bridges the gap between design and functionality. Collaborating closely with the UI/UX team, Niel ensures that the visual elegance conceptualized by our designers seamlessly translates into a user-friendly and responsive front-end experience.</p>
+                            <p class="whitespace-pre-line text-base font-medium text-justify break-words text-gray-700">Niel Angelo Gencaya, our Front/Backend Developer, bridges the gap between design and functionality. Collaborating closely with the UI/UX team, Niel ensures that the visual elegance conceptualized by our designers seamlessly translates into a user-friendly and responsive front-end experience.</p>
                         </div>
                     </div>
                 </div>
@@ -155,7 +155,7 @@ $communityActive = "active";
                             <p class="text-base font-medium italic">Backend Developer / Data Analyst</p>
                         </div>
                         <div class="w-[25rem] xs:w-auto">
-                            <p class="whitespace-pre-line text-base font-medium text-justify break-words">Godwin John Seguiro, our Backend Developer and Data Analyst, is the guardian of data integrity and system reliability. His commitment to meticulous data management ensures that Nstudio operates with the utmost precision, providing a secure environment for administrators, suppliers, and data.</p>
+                            <p class="whitespace-pre-line text-base font-medium text-justify break-words text-gray-700">Godwin John Seguiro, our Backend Developer and Data Analyst, is the guardian of data integrity and system reliability. His commitment to meticulous data management ensures that Nstudio operates with the utmost precision, providing a secure environment for administrators, suppliers, and data.</p>
                         </div>
                     </div>
                 </div>
@@ -164,7 +164,7 @@ $communityActive = "active";
                     <h1 class="text-5xl md:text-4xl font-semibold uppercase text-center tracking-wider whitespace-pre-line">Collaborative Excellence</h1>
                 </div>
                 <div class="flex justify-center items-center">
-                    <p class="w-[min(45rem,100%)] whitespace-pre-line text-sm font-medium text-justify break-words">At Nstudio, our success is not just about individual expertise but the synergy created by our collaborative spirit. Together, we bring a unique blend of skills and passion to the table, working seamlessly to transform Nstudio into a fashion destination that sets new standards for online shopping.
+                    <p class="w-[min(45rem,100%)] whitespace-pre-line text-sm font-medium text-justify break-words text-gray-700">At Nstudio, our success is not just about individual expertise but the synergy created by our collaborative spirit. Together, we bring a unique blend of skills and passion to the table, working seamlessly to transform Nstudio into a fashion destination that sets new standards for online shopping.
                         Join us on this fashion-forward journey, where innovation meets aesthetics, and experience the passion and dedication that define the Nstudio team. Discover, shop, and be inspired with Nstudio!</p>
                 </div>
             </div>
@@ -174,7 +174,7 @@ $communityActive = "active";
     <section class="w-full min-h-[50vh] bg-[#252525] px-[2rem] py-[3rem]">
         <h1 class="text-5xl md:text-4xl font-semibold uppercase text-center tracking-wider whitespace-pre-line mb-[3rem] text-white">Join the NStudio Community</h1>
         <div class="flex justify-center items-center">
-            <p class="whitespace-pre-line text-sm font-medium text-justify break-words text-white w-[30rem]">As we unveil Nstudio to the world, we invite you to join our growing community of fashion enthusiasts. Whether you're a trendsetter, a classic connoisseur, or someone who simply loves expressing themselves through fashion, Nstudio is your go-to destination.
+            <p class="whitespace-pre-line text-sm font-medium text-justify break-words w-[30rem] text-neutral-100">As we unveil Nstudio to the world, we invite you to join our growing community of fashion enthusiasts. Whether you're a trendsetter, a classic connoisseur, or someone who simply loves expressing themselves through fashion, Nstudio is your go-to destination.
 
                 Thank you for being a part of the Nstudio journey. Get ready to embark on a fashion adventure where convenience meets style, and every click brings you closer to your fashion aspirations.
 

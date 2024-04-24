@@ -178,4 +178,26 @@ class EcommerceStore extends Auth
             $this->render->renderAddressCard($row);
         }
     }
+
+    public function showSuggestedProducts($product_id, $product_item_id)
+    {
+        $sql = "SELECT pi.*, pt.* 
+        FROM product_tbl pt
+        JOIN product_item pi ON pt.product_id = pi.product_id
+        WHERE pt.product_category = (
+            SELECT product_category
+            FROM product_tbl
+            WHERE product_id = ?
+        )
+        AND pi.id <> ?
+        AND pi.product_id <> ?
+        GROUP BY pi.product_id, pt.product_id
+        ORDER BY RAND() LIMIT 4";
+
+        $suggestedProducts = $this->db->select($sql, [$product_id, $product_item_id, $product_id]);
+
+        foreach ($suggestedProducts as $row) {
+            $this->render->productSuggestions($row);
+        }
+    }
 }
