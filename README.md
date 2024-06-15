@@ -1,4 +1,4 @@
-## Nechma Nstudio (NStudio) - Fashion Ecommerce Web App
+## Nechma Studio (NStudio) - Fashion Ecommerce Web App
 
 Welcome to Nechma Nstudio (NStudio), a cutting-edge fashion ecommerce web application designed to offer a seamless shopping experience. Built using PHP and Java, NStudio combines robust functionality with elegant styling to cater to both shoppers and administrators.
 
