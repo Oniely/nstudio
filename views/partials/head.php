@@ -2,7 +2,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>NStudio</title>
-    <link rel="icon" href="/nstudio/img/nechma_logo.svg"/>
+    <link rel="icon" href="/nstudio/img/icon.png" sizes="16x16 32x32" />
     <!-- Styles -->
     <link rel="stylesheet" href="/nstudio/styles/style.css"/>
     <link rel="stylesheet" href="/nstudio/styles/navbar.css"/>

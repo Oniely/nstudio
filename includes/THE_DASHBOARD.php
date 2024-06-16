@@ -145,7 +145,7 @@ function showToPayOrder($userID)
     if ($result && $result->num_rows > 0) {
         while ($row = $result->fetch_assoc()) :
             $img = $row['product_image1'];
-            $path = "../../img/product/prod" . $row['product_item_id'] . ".png";
+            $path = "/nstudio/img/product/prod" . $row['product_item_id'] . ".png";
             blobToImage($img, $path);
             $product_img = "/nstudio/img/product/prod" . $row['product_item_id'] . ".png";
 
@@ -178,7 +178,7 @@ function showToPayOrder($userID)
                 <div class="w-full flex items-center gap-2">
                     <div class="h-48 sm:h-44 xs:h-40 shrink-0">
                         <a href="<?= "/nstudio/views/product.php?id={$product_id}&colour={$colour_id}" ?>">
-                            <img class="max-w-full h-full object-cover" src="<?= $product_img ?>" alt="">
+                            <img class="max-w-full h-full object-cover" src="<?= $product_img ?>" alt="Product Photo">
                         </a>
                     </div>
                     <div class="w-full flex flex-col justify-between gap-1 h-full px-2">
@@ -268,7 +268,7 @@ function showToShipOrders($userID)
     if ($result && $result->num_rows > 0) {
         while ($row = $result->fetch_assoc()) :
             $img = $row['product_image1'];
-            $path = "../../img/product/prod" . $row['product_item_id'] . ".png";
+            $path = "/nstudio/img/product/prod" . $row['product_item_id'] . ".png";
             blobToImage($img, $path);
             $product_img = "/nstudio/img/product/prod" . $row['product_item_id'] . ".png";
 
@@ -393,7 +393,7 @@ function showToReceiveOrders($userID)
     if ($result && $result->num_rows > 0) {
         while ($row = $result->fetch_assoc()) :
             $img = $row['product_image1'];
-            $path = "../../img/product/prod" . $row['product_item_id'] . ".png";
+            $path = "/nstudio/img/product/prod" . $row['product_item_id'] . ".png";
             blobToImage($img, $path);
             $product_img = "/nstudio/img/product/prod" . $row['product_item_id'] . ".png";
 
@@ -631,7 +631,7 @@ function showCancelledOrders($userID)
     if ($result && $result->num_rows > 0) {
         while ($row = $result->fetch_assoc()) :
             $img = $row['product_image1'];
-            $path = "../../img/product/prod" . $row['product_item_id'] . ".png";
+            $path = "/nstudio/img/product/prod" . $row['product_item_id'] . ".png";
             blobToImage($img, $path);
             $product_img = "/nstudio/img/product/prod" . $row['product_item_id'] . ".png";
 
