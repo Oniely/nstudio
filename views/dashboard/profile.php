@@ -94,17 +94,40 @@ $profile = true;
                     $requestStatus = $App->store->updateProfile($fname, $lname, $contact_number, $username, $email, $password);
                     $msg = $requestStatus ?: "FAILED";
                     if ($requestStatus) {
-                        echo
-                        "<script>
-                                alert('$msg');
-                            </script>";
+                        $_SESSION['profile_updated'] = true;
                         redirect('profile.php');
+                        exit();
                     } else {
                         echo
                         "<script>
                                 alert('$msg');
                             </script>";
                     }
+                }
+
+                if (isset($_SESSION['profile_updated']) && $_SESSION['profile_updated']) {
+                    echo '<script>
+                            $("#success-text").text("Profile Updated!");
+                            gsap.to("#alert-success", {
+                                duration: 1,
+                                opacity: 1,
+                            });
+                            gsap.from(".line", {
+                                duration: 1,
+                                right: "",
+                            });
+                            gsap.to(".line", {
+                                duration: 5,
+                                right: "0.5",
+                            });
+                            setTimeout(() => {
+                                gsap.to("#alert-success", {
+                                    duration: 0.4,
+                                    opacity: 0,
+                                });
+                            }, 3000);
+                          </script>';
+                    unset($_SESSION['profile_updated']);
                 }
 
                 ?>
