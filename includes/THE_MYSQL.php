@@ -23,13 +23,31 @@ class Mysql extends Database
 
             return $result;
         } catch (PDOException $e) {
-            return "Error: " . $e->getMessage();
+            error_log('Query failed: ' . $e->getMessage());
+            return null;
         }
+    }
+
+    const ALLOWED_COLUMNS = [
+        'site_user' => ['id', 'username', 'email'],
+        'cart_tbl' => ['user_id', 'product_item_id'],
+        'product_tbl' => ['product_id', 'product_category', 'keywords'],
+        'product_item' => ['id', 'product_id'],
+    ];
+    const ALLOWED_OPERATORS = ['=', '<>', '<', '>', '<=', '>=', 'LIKE'];
+
+    private function whereClause($tableName, $rowName, $operator)
+    {
+        $operator = strtoupper(trim($operator));
+        if (!in_array($rowName, self::ALLOWED_COLUMNS[$tableName] ?? [], true) || !in_array($operator, self::ALLOWED_OPERATORS, true)) {
+            throw new InvalidArgumentException("Query on {$tableName}.{$rowName} is not allowed.");
+        }
+        return "SELECT * FROM `{$tableName}` WHERE `{$rowName}` {$operator} :value";
     }
 
     public function selectWhere($tableName, $rowName, $operator, $value, $valueType)
     {
-        $sqlQuery = "SELECT * FROM {$tableName} WHERE {$rowName} {$operator} :value";
+        $sqlQuery = $this->whereClause($tableName, $rowName, $operator);
 
         $stmt = $this->getConnection()->prepare($sqlQuery);
 
@@ -72,7 +90,7 @@ class Mysql extends Database
 
     public function countRowsWhere($tableName, $rowName, $operator, $value, $valueType)
     {
-        $sqlQuery = "SELECT * FROM {$tableName} WHERE {$rowName} {$operator} :value";
+        $sqlQuery = $this->whereClause($tableName, $rowName, $operator);
 
         $stmt = $this->getConnection()->prepare($sqlQuery);
 
@@ -104,7 +122,7 @@ class Mysql extends Database
             $initialQuery .= " AND product_tbl.product_new = 1 ";
         }
 
-        $byQuery = "GROUP BY product_tbl.product_id, product_item.colour_id ORDER BY RAND() LIMIT $limit";
+        $byQuery = "GROUP BY product_tbl.product_id, product_item.colour_id ORDER BY RAND() LIMIT " . (int) $limit;
         $sqlQuery = $initialQuery .= $byQuery;
 
         return $this->select($sqlQuery, [$category]);

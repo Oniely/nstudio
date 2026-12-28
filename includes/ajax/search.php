@@ -9,13 +9,15 @@ if (isset($_GET["keywords"])) {
 
     $sql = 
         "SELECT DISTINCT
-            product_tbl.*,
-            product_item.*
+            product_tbl.keywords
         FROM
             product_tbl
         JOIN
-            product_item ON product_tbl.product_id = product_item.product_id WHERE keywords LIKE '%$keywords%'";
-    $result = $conn->query($sql);
+            product_item ON product_tbl.product_id = product_item.product_id WHERE keywords LIKE CONCAT('%', ?, '%')";
+    $query = $conn->prepare($sql);
+    $query->bind_param('s', $keywords);
+    $query->execute();
+    $result = $query->get_result();
 
     $suggestions = [];
 
@@ -23,11 +25,11 @@ if (isset($_GET["keywords"])) {
         while ($row = $result->fetch_assoc()) {
             if (stripos($row['keywords'], ',') !== false) {
                 $keywordsArr = explode(",", $row['keywords']);
-                $pattern = "/\b" . $keywords . "\w*/i";
+                $pattern = "/\b" . preg_quote($keywords, '/') . "\w*/i";
 
                 foreach ($keywordsArr as $keyword) {
                     if (preg_match($pattern, $keyword)) {
-                        $suggestions[] = $keyword;
+                        $suggestions[] = trim($keyword);
                     }
                 }
             } else {
@@ -35,5 +37,6 @@ if (isset($_GET["keywords"])) {
             }
         }
     }
-    echo json_encode(array_unique($suggestions));
+    header('Content-Type: application/json');
+    echo json_encode(array_values(array_unique($suggestions)));
 }

@@ -9,8 +9,10 @@ function cartCount($userID)
 {
     global $conn;
 
-    $sql = "SELECT * FROM cart_tbl WHERE user_id=$userID";
-    $result = $conn->query($sql);
+    $query = $conn->prepare("SELECT * FROM cart_tbl WHERE user_id = ?");
+    $query->bind_param('i', $userID);
+    $query->execute();
+    $result = $query->get_result();
 
     if ($result && $result->num_rows > 0) {
         return $result->num_rows;
@@ -21,11 +23,11 @@ function cartCount($userID)
 
 if (isset($_POST['action']) && $_POST['action'] === 'add_to_cart') {
     if (isset($_SESSION['id'])) {
-        $userID = $_SESSION['id'];
+        $userID = (int) $_SESSION['id'];
         if (isset($_SESSION['product_id']) && isset($_POST['size']) && isset($_POST['colour'])) {
-            $product_id = $_SESSION['product_id'];
-            $colour_id = $_POST['colour'];
-            $size_id = $_POST['size'];
+            $product_id = (int) $_SESSION['product_id'];
+            $colour_id = (int) $_POST['colour'];
+            $size_id = (int) $_POST['size'];
 
             $sql = "SELECT
                     cart_tbl.*,
@@ -36,13 +38,13 @@ if (isset($_POST['action']) && $_POST['action'] === 'add_to_cart') {
                     cart_tbl
                     JOIN product_item ON cart_tbl.product_item_id = product_item.id
                     WHERE
-                    cart_tbl.user_id = $userID
+                    cart_tbl.user_id = ?
                     AND product_item.product_id = ?
                     AND product_item.size_id = ?
                     AND product_item.colour_id = ?";
 
             $query = $conn->prepare($sql);
-            $query->bind_param("iii", $product_id, $size_id, $colour_id);
+            $query->bind_param("iiii", $userID, $product_id, $size_id, $colour_id);
             $query->execute();
 
             $result = $query->get_result();
@@ -54,11 +56,11 @@ if (isset($_POST['action']) && $_POST['action'] === 'add_to_cart') {
                 $cart_quantity = $row['quantity'];
                 $item_quantity = $row['item_quantity'];
 
-                if ($cart_quantity != $item_quantity) {
-                    $sql = "UPDATE cart_tbl SET quantity=quantity + 1 WHERE user_id=$userID AND product_item_id=$product_item_id";
-                    $result = $conn->query($sql);
+                if ($cart_quantity < $item_quantity) {
+                    $query = $conn->prepare("UPDATE cart_tbl SET quantity = quantity + 1 WHERE user_id = ? AND product_item_id = ?");
+                    $query->bind_param('ii', $userID, $product_item_id);
 
-                    if ($result) {
+                    if ($query->execute()) {
                         echo cartCount($userID);
                     } else {
                         echo "ERROR";
@@ -67,18 +69,24 @@ if (isset($_POST['action']) && $_POST['action'] === 'add_to_cart') {
                     echo "FULL STOCK";
                 }
             } else {
-                $sql = "SELECT * FROM product_item WHERE product_id=$product_id AND size_id=$size_id AND colour_id=$colour_id";
-                $result = $conn->query($sql);
-                $row = $result->fetch_assoc();
+                $query = $conn->prepare("SELECT * FROM product_item WHERE product_id = ? AND size_id = ? AND colour_id = ?");
+                $query->bind_param('iii', $product_id, $size_id, $colour_id);
+                $query->execute();
+                $row = $query->get_result()->fetch_assoc();
+
+                if (!$row || $row['quantity'] < 1) {
+                    echo "OUT OF STOCK";
+                    exit;
+                }
                 $product_item_id = $row['id'];
 
-                $sql = "INSERT INTO cart_tbl (user_id, product_item_id, quantity) VALUES ($userID, $product_item_id, 1)";
-                $result = $conn->query($sql);
+                $query = $conn->prepare("INSERT INTO cart_tbl (user_id, product_item_id, quantity) VALUES (?, ?, 1)");
+                $query->bind_param('ii', $userID, $product_item_id);
 
-                if ($result) {
+                if ($query->execute()) {
                     echo cartCount($userID);
                 } else {
-                    echo "Error: " . $sql . "<br>" . $conn->error;
+                    echo "ERROR";
                 }
             }
         } else {

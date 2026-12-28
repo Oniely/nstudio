@@ -10,10 +10,7 @@ require_once "../includes/connection.php";
 if (isset($_SESSION["id"]) && $_SESSION["id"] !== "") {
     $userID = $_SESSION["id"];
 
-    $sql = "SELECT * FROM site_user WHERE id = $userID";
-    $result = $conn->query($sql);
-
-    $row = $result->fetch_assoc();
+    $row = $App->store->getUser($userID);
     $profile_img = $row['image_path'];
 } else {
     header('Location: ' . base_path('login.php'));
@@ -21,8 +18,10 @@ if (isset($_SESSION["id"]) && $_SESSION["id"] !== "") {
 }
 
 if ($address_id = $App->db->checkDefaultAddress($userID)) {
-    $sql = "SELECT * FROM address_tbl WHERE id = '$address_id'";
-    $result = $conn->query($sql);
+    $query = $conn->prepare("SELECT * FROM address_tbl WHERE id = ?");
+    $query->bind_param('i', $address_id);
+    $query->execute();
+    $result = $query->get_result();
 
     if ($result && $result->num_rows > 0) {
         $row = $result->fetch_assoc();

@@ -11,10 +11,7 @@ require '../../includes/connection.php';
 if (isset($_SESSION['id']) && $_SESSION['id'] !== "") {
     $userID = $_SESSION['id'];
 
-    $sql = "SELECT * FROM site_user WHERE id = $userID";
-    $result = $conn->query($sql);
-
-    $row = $result->fetch_assoc();
+    $row = $App->store->getUser($userID);
     $profile_img = $row['image_path'];
 } else {
     header('Location: ' . base_path('login.php'));

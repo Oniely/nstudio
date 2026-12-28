@@ -29,18 +29,17 @@ class Auth
 
     public function loginAuth($userNameEmail, $password)
     {
-        if (filter_var($userNameEmail, FILTER_VALIDATE_EMAIL)) {
-            $sqlQuery = "SELECT * FROM site_user WHERE email = BINARY ?";
-        } else {
-            $sqlQuery = "SELECT * FROM site_user WHERE username = BINARY ?";
-        }
+        $column = filter_var($userNameEmail, FILTER_VALIDATE_EMAIL) ? 'email' : 'username';
+        $sqlQuery = "SELECT * FROM site_user WHERE $column = ?";
 
         $result = $this->db->select($sqlQuery, [$userNameEmail]);
 
-        if ($result && sizeof($result) > 0) {
+        if (is_array($result) && sizeof($result) > 0) {
             $row = $result[0];
 
-            if (password_verify($password, $row["password"])) {
+            // Login stays case-sensitive like the old BINARY comparison.
+            if ($row[$column] === $userNameEmail && password_verify($password, $row["password"])) {
+                session_regenerate_id(true);
                 $_SESSION['id'] = $row['id'];
                 return true;
             } else {
@@ -65,7 +64,7 @@ class Auth
 
         $hashedPass = $this->hash_password($password);
 
-        $sqlQuery = "INSERT INTO site_user VALUES (DEFAULT, ?, ?, ?, ?, ?, ?, DEFAULT, DEFAULT)";
+        $sqlQuery = "INSERT INTO site_user (fname, lname, contact_number, username, email, password) VALUES (?, ?, ?, ?, ?, ?)";
         $queryStatus = $this->db->insert($sqlQuery, [$fname, $lname, $contact, $username, $email, $hashedPass]);
 
         if ($queryStatus) {

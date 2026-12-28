@@ -9,10 +9,7 @@ require_once "../../includes/THE_DASHBOARD.php";
 if (isset($_SESSION['id']) && $_SESSION['id'] !== "") {
     $userID = $_SESSION['id'];
 
-    $sql = "SELECT * FROM site_user WHERE id = $userID";
-    $result = $conn->query($sql);
-
-    $row = $result->fetch_assoc();
+    $row = $App->store->getUser($userID);
     $fname = $row['fname'];
     $lname = $row['lname'];
     $email = $row['email'];

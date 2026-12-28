@@ -41,8 +41,10 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
             $default = 0;
         }
 
-        $userAddressSql = "UPDATE user_address SET is_default = $default WHERE user_id = $userID AND address_id = $addressID";
-        $result = $conn->query($userAddressSql);
+        $userAddressSql = "UPDATE user_address SET is_default = ? WHERE user_id = ? AND address_id = ?";
+        $query = $conn->prepare($userAddressSql);
+        $query->bind_param('iii', $default, $userID, $addressID);
+        $result = $query->execute();
 
         if ($result) {
             echo "SUCCESS";
