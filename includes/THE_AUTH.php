@@ -149,7 +149,7 @@ class Auth
                 if (in_array(strtolower($fileExtension), $allowedExtensions)) {
                     $file_name = $_FILES[$inputName]['name'];
                     $file_temp = $_FILES[$inputName]['tmp_name'];
-                    $destination = '/nstudio/img/profile/' . $file_name;
+                    $destination = 'img/profile/' . $file_name;
 
                     if (move_uploaded_file($file_temp, "../../img/profile/" . $file_name)) {
                         return $destination;

@@ -21,7 +21,7 @@ if (isset($_SESSION['id']) && $_SESSION['id'] !== "") {
     $password = $row['password'];
     $profile_img = $row['image_path'];
 } else {
-    header("Location: /nstudio/login.php");
+    header('Location: ' . base_path('login.php'));
 }
 
 $purchases = true;
@@ -31,7 +31,7 @@ $purchases = true;
 <html lang="en">
 <!-- Head -->
 <?php require '../partials/head.php' ?>
-<script src="/nstudio/script/purchases.js" defer></script>
+<script src="<?= base_path('script/purchases.js') ?>" defer></script>
 
 <body class="min-h-screen">
     <!-- Loading Screen -->

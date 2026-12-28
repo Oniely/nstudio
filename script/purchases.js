@@ -3,7 +3,7 @@ $(document).ready(function () {
     $("#toPayProducts").on('click', '.viewMoreBtn', function () {
         var orderId = $(this).data('order-id');
         $.ajax({
-            url: "/nstudio/includes/ajax/view_more.php",
+            url: BASE_PATH + "includes/ajax/view_more.php",
             method: "GET",
             data: {
                 orderID: orderId,
@@ -22,7 +22,7 @@ $(document).ready(function () {
     });
     $("#toPayProducts").on('click', '#goBackBtn', function () {
         $.ajax({
-            url: "/nstudio/includes/ajax/to_pay.php",
+            url: BASE_PATH + "includes/ajax/to_pay.php",
             method: "GET",
             success: function (data) {
                 $("#toPayProducts").html(data);
@@ -36,7 +36,7 @@ $(document).ready(function () {
 
         $("#confirmBtn").on('click', function () {
             $.ajax({
-                url: "/nstudio/includes/ajax/cancel_order.php",
+                url: BASE_PATH + "includes/ajax/cancel_order.php",
                 method: "POST",
                 data: {
                     orderID: orderID,
@@ -53,7 +53,7 @@ $(document).ready(function () {
     $("#toShipProducts").on('click', '.viewMoreBtn', function () {
         var orderId = $(this).data('order-id');
         $.ajax({
-            url: "/nstudio/includes/ajax/view_more.php",
+            url: BASE_PATH + "includes/ajax/view_more.php",
             method: "GET",
             data: {
                 orderID: orderId,
@@ -72,7 +72,7 @@ $(document).ready(function () {
     });
     $("#toShipProducts").on('click', '#goBackBtn', function () {
         $.ajax({
-            url: "/nstudio/includes/ajax/to_ship.php",
+            url: BASE_PATH + "includes/ajax/to_ship.php",
             method: "GET",
             success: function (data) {
                 $("#toShipProducts").html(data);
@@ -84,7 +84,7 @@ $(document).ready(function () {
     $("#toReceiveProducts").on('click', '.viewMoreBtn', function () {
         var orderId = $(this).data('order-id');
         $.ajax({
-            url: "/nstudio/includes/ajax/view_more.php",
+            url: BASE_PATH + "includes/ajax/view_more.php",
             method: "GET",
             data: {
                 orderID: orderId,
@@ -103,7 +103,7 @@ $(document).ready(function () {
     });
     $("#toReceiveProducts").on('click', '#goBackBtn', function () {
         $.ajax({
-            url: "/nstudio/includes/ajax/to_receive.php",
+            url: BASE_PATH + "includes/ajax/to_receive.php",
             method: "GET",
             success: function (data) {
                 $("#toReceiveProducts").html(data);
@@ -114,7 +114,7 @@ $(document).ready(function () {
         var orderId = $(this).data('order-id');
         console.log(orderId)
         $.ajax({
-            url: "/nstudio/includes/ajax/order_received.php",
+            url: BASE_PATH + "includes/ajax/order_received.php",
             method: "POST",
             data: {
                 orderID: orderId,
@@ -131,7 +131,7 @@ $(document).ready(function () {
     // Cancelled orders
     $('#cancelledProducts').on('click', '.viewMoreBtn', function () {
         $.ajax({
-            url: "/nstudio/includes/ajax/view_more.php",
+            url: BASE_PATH + "includes/ajax/view_more.php",
             method: "GET",
             data: {
                 orderID: $(this).attr('data-order-id'),
@@ -150,7 +150,7 @@ $(document).ready(function () {
     });
     $("#cancelledProducts").on('click', '#goBackBtn', function () {
         $.ajax({
-            url: "/nstudio/includes/ajax/cancelled_products.php",
+            url: BASE_PATH + "includes/ajax/cancelled_products.php",
             method: "GET",
             success: function (data) {
                 $("#cancelledProducts").html(data);

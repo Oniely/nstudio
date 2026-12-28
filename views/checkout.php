@@ -16,7 +16,7 @@ if (isset($_SESSION["id"]) && $_SESSION["id"] !== "") {
     $row = $result->fetch_assoc();
     $profile_img = $row['image_path'];
 } else {
-    header('location: /nstudio/login.php');
+    header('Location: ' . base_path('login.php'));
     exit;
 }
 
@@ -138,7 +138,7 @@ $provinceOptions = array(
     <!-- Main -->
     <main class="min-h-screen animate__animated fadeIn">
         <div class="container max-w-full min-h-screen py-[4rem] md:pt-[4rem] px-[3rem] md:px-[2rem] sm:px-[1rem] flex flex-row md:flex-col-reverse relative">
-            <form action="/nstudio/includes/payment.php" method="POST" class="w-full flex flex-col items-center p-3 pr-5 md:pr-1 md:p-1 md:mt-[2rem]">
+            <form action="<?= base_path('includes/payment.php') ?>" method="POST" class="w-full flex flex-col items-center p-3 pr-5 md:pr-1 md:p-1 md:mt-[2rem]">
                 <div class="flex flex-col w-full">
                     <div class="flex flex-col">
                         <h1 class="text-3xl font-medium">Contact</h1>

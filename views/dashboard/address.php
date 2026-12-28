@@ -17,7 +17,7 @@ if (isset($_SESSION['id']) && $_SESSION['id'] !== "") {
     $row = $result->fetch_assoc();
     $profile_img = $row['image_path'];
 } else {
-    header("Location: /nstudio/login.php");
+    header('Location: ' . base_path('login.php'));
 }
 
 $provinceOptions = array(
@@ -108,7 +108,7 @@ $address = true;
 <html lang="en">
 <!-- Head -->
 <?php require '../partials/head.php' ?>
-<script src="/nstudio/script/address.js" defer></script>
+<script src="<?= base_path('script/address.js') ?>" defer></script>
 
 <body class="min-h-screen">
     <!-- Loading Screen -->

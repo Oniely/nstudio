@@ -6,12 +6,12 @@ $(document).ready(() => {
 
         let keywords = $("#search").val();
 
-        location.replace(`/nstudio/views/search.php/?key=${keywords}`)
+        location.replace(`${BASE_PATH}views/search.php?key=${encodeURIComponent(keywords)}`)
         // const action = $(this).attr("action");
 
         // const to = new URL(
         //     action,
-        //     `/nstudio/views/search.php/?key=${keywords}`
+        //     `${BASE_PATH}views/search.php/?key=${keywords}`
         // );
 
         // window.location.href = to.toString();
@@ -26,7 +26,7 @@ $(document).ready(() => {
 
         if (keywords.length > 0) {
             $.ajax({
-                url: "/nstudio/includes/ajax/search.php",
+                url: BASE_PATH + "includes/ajax/search.php",
                 method: "GET",
                 data: { keywords: keywords },
                 dataType: "json",
@@ -37,7 +37,7 @@ $(document).ready(() => {
 
                     suggestions.forEach((suggestion) => {
                         let link = $(
-                            `<a class='search_link underline mt-1 focus:font-semibold outline-0' href='/nstudio/views/search.php/?key=${suggestion}'>`
+                            `<a class='search_link underline mt-1 focus:font-semibold outline-0' href='${BASE_PATH}views/search.php?key=${encodeURIComponent(suggestion)}'>`
                         ).text(suggestion);
                         suggestionsDiv.append(link);
                     });

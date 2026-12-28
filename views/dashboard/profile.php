@@ -19,7 +19,7 @@ if (isset($_SESSION['id']) && $_SESSION['id'] !== "") {
     $password = $row['password'];
     $profile_img = $row['image_path'];
 } else {
-    header("Location: /nstudio/login.php");
+    header('Location: ' . base_path('login.php'));
 }
 
 $profile = true;

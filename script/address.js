@@ -48,7 +48,7 @@ $(document).ready(function () {
         $("#updateAddressBtn").addClass("inline-flex");
 
         $.ajax({
-            url: "/nstudio/includes/ajax/edit_address.php",
+            url: BASE_PATH + "includes/ajax/edit_address.php",
             type: "GET",
             data: {
                 address_id: addressID,
@@ -104,7 +104,7 @@ $("#mainContainer").on("click", "#updateAddressBtn", function (e) {
     let contact_number = $("#contact_number").val();
 
     $.ajax({
-        url: "/nstudio/includes/ajax/update_address.php",
+        url: BASE_PATH + "includes/ajax/update_address.php",
         type: "POST",
         data: {
             action: "update_address",
@@ -243,7 +243,7 @@ $("#mainContainer").on("click", "#addNewAddressBtn", function (e) {
     }
 
     $.ajax({
-        url: "/nstudio/includes/ajax/add_address.php",
+        url: BASE_PATH + "includes/ajax/add_address.php",
         type: "POST",
         data: {
             action: "add_address",
@@ -295,7 +295,7 @@ $("#addressContainer").on("click", ".deleteBtn", function (e) {
 
     $("#confirmBtn").on("click", () => {
         $.ajax({
-            url: "/nstudio/includes/ajax/delete_address.php",
+            url: BASE_PATH + "includes/ajax/delete_address.php",
             type: "POST",
             data: {
                 action: "delete_address",
@@ -304,7 +304,7 @@ $("#addressContainer").on("click", ".deleteBtn", function (e) {
             success: (res) => {
                 if (res === "SUCCESS") {
                     window.location.replace(
-                        "/nstudio/views/dashboard/address.php"
+                        BASE_PATH + "views/dashboard/address.php"
                     );
                 } else {
                     $("#popup-modal").hide();

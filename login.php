@@ -1,9 +1,11 @@
 <?php
 
+require_once __DIR__ . '/includes/config.php';
+
 session_start();
 
 if (isset($_SESSION["id"]) && $_SESSION["id"] !== "") {
-    header('location: /nstudio/');
+    header('Location: ' . base_path());
 }
 
 require_once "./includes/THE_MYSQL.php";
@@ -52,7 +54,7 @@ $Auth = new Auth($db);
                     <input class="w-full h-full border border-[#101010] px-[10px] py-2 relative" type="password" name="password" id="password" placeholder="Your Password">
                     <img data-visibility="invisible" class="password_visibility absolute top-[1.6rem] right-[10px] cursor-pointer w-6 h-6" src="img/p_invisible.png" alt="invisible">
                     <img data-visibility="visible" class="password_visibility hidden absolute top-[1.6rem] right-[10px] cursor-pointer w-6 h-6" src="img/p_visible.png" alt="visible">
-                    <a class="self-end text-[12px] font-semibold mt-3 mb-[-8px]" href="/nstudio/password_recovery/enter_email.php">forgot password?</a>
+                    <a class="self-end text-[12px] font-semibold mt-3 mb-[-8px]" href="<?= base_path('password_recovery/enter_email.php') ?>">forgot password?</a>
                 </div>
                 <div class="w-full max-w-[18rem] text-center">
                     <input class="w-full bg-[#101010] py-2 mb-2  text-white font-semibold cursor-pointer" type="submit" name="submit" value="Log In">

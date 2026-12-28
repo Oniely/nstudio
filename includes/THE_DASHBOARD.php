@@ -160,7 +160,7 @@ function showToPayOrder($userID)
                 <!-- Top -->
                 <div class="hidden md:flex justify-end sm:justify-between">
                     <div class="hidden gap-2 sm:flex">
-                        <img class="w-5 h-5 object-contain" src="<?= "/nstudio/img/$row[order_status].svg" ?>" alt="delivered">
+                        <img class="w-5 h-5 object-contain" src="<?= base_path("img/$row[order_status].svg") ?>" alt="delivered">
                         <h1 class="font-semibold uppercase text-sm text-[#095d40]"><?= $row['order_status'] ?></h1>
                     </div>
                     <h1 class="text-sm sm:block hidden self-end">
@@ -169,7 +169,7 @@ function showToPayOrder($userID)
                 </div>
                 <div class="w-full flex items-center gap-2">
                     <div class="h-48 sm:h-44 xs:h-40 shrink-0">
-                        <a href="<?= "/nstudio/views/product.php?id={$product_id}&colour={$colour_id}" ?>">
+                        <a href="<?= base_path("views/product.php?id={$product_id}&colour={$colour_id}") ?>">
                             <img class="max-w-full h-full object-cover" src="<?= $product_img ?>" alt="Product Photo">
                         </a>
                     </div>
@@ -189,7 +189,7 @@ function showToPayOrder($userID)
                         </div>
                         <div class="flex justify-between sm:justify-end items-end">
                             <div class="flex gap-1 sm:hidden">
-                                <img class="w-5 h-5 object-contain" src="<?= "/nstudio/img/$row[order_status].svg" ?>" alt="">
+                                <img class="w-5 h-5 object-contain" src="<?= base_path("img/$row[order_status].svg") ?>" alt="">
                                 <h1 class="font-semibold uppercase text-sm text-[#095d40]"><?= $row['order_status'] ?></h1>
                             </div>
                             <p class="text-lg sm:text-base">TOTAL : <span class="font-semibold before:content-['₱'] before:mr-[1px]"><?= $row['order_total'] ?></span></p>
@@ -288,7 +288,7 @@ function showToShipOrders($userID)
                 <!-- Top -->
                 <div class="hidden md:flex justify-end sm:justify-between">
                     <div class="hidden gap-2 sm:flex">
-                        <img class="w-5 h-5 object-contain" src="<?= "/nstudio/img/$row[order_status].svg" ?>" alt="delivered">
+                        <img class="w-5 h-5 object-contain" src="<?= base_path("img/$row[order_status].svg") ?>" alt="delivered">
                         <h1 class="font-semibold uppercase text-sm text-[#095d40]"><?= $row['order_status'] ?></h1>
                     </div>
                     <h1 class="text-sm sm:block hidden self-end">
@@ -297,7 +297,7 @@ function showToShipOrders($userID)
                 </div>
                 <div class="w-full flex items-center gap-2">
                     <div class="h-48 sm:h-44 xs:h-40 shrink-0">
-                        <a href="<?= "/nstudio/views/product.php?id={$product_id}&colour={$colour_id}" ?>">
+                        <a href="<?= base_path("views/product.php?id={$product_id}&colour={$colour_id}") ?>">
                             <img class="max-w-full h-full object-cover" src="<?= $product_img ?>" alt="">
                         </a>
                     </div>
@@ -317,7 +317,7 @@ function showToShipOrders($userID)
                         </div>
                         <div class="flex justify-between sm:justify-end items-end">
                             <div class="flex gap-1 sm:hidden">
-                                <img class="w-5 h-5 object-contain" src="<?= "/nstudio/img/$row[order_status].svg" ?>" alt="">
+                                <img class="w-5 h-5 object-contain" src="<?= base_path("img/$row[order_status].svg") ?>" alt="">
                                 <h1 class="font-semibold uppercase text-sm text-[#095d40]"><?= $row['order_status'] ?></h1>
                             </div>
                             <p class="text-lg sm:text-base">TOTAL : <span class="font-semibold before:content-['₱'] before:mr-[1px]"><?= $row['order_total'] ?></span></p>
@@ -402,7 +402,7 @@ function showToReceiveOrders($userID)
                 <!-- Top -->
                 <div class="hidden md:flex justify-end sm:justify-between">
                     <div class="hidden gap-2 sm:flex">
-                        <img class="w-5 h-5 object-contain" src="<?= "/nstudio/img/$row[order_status].svg" ?>" alt="delivered">
+                        <img class="w-5 h-5 object-contain" src="<?= base_path("img/$row[order_status].svg") ?>" alt="delivered">
                         <h1 class="font-semibold uppercase text-sm text-[#095d40]"><?= $row['order_status'] ?></h1>
                     </div>
                     <h1 class="text-sm sm:block hidden self-end">
@@ -411,7 +411,7 @@ function showToReceiveOrders($userID)
                 </div>
                 <div class="w-full flex items-center gap-2">
                     <div class="h-48 sm:h-44 xs:h-40 shrink-0">
-                        <a href="<?= "/nstudio/views/product.php?id={$product_id}&colour={$colour_id}" ?>">
+                        <a href="<?= base_path("views/product.php?id={$product_id}&colour={$colour_id}") ?>">
                             <img class="max-w-full h-full object-cover" src="<?= $product_img ?>" alt="">
                         </a>
                     </div>
@@ -431,7 +431,7 @@ function showToReceiveOrders($userID)
                         </div>
                         <div class="flex justify-between sm:justify-end items-end">
                             <div class="flex gap-1 sm:hidden">
-                                <img class="w-5 h-5 object-contain" src="<?= "/nstudio/img/$row[order_status].svg" ?>" alt="">
+                                <img class="w-5 h-5 object-contain" src="<?= base_path("img/$row[order_status].svg") ?>" alt="">
                                 <h1 class="font-semibold uppercase text-sm text-[#095d40]"><?= $row['order_status'] ?></h1>
                             </div>
                             <p class="text-lg sm:text-base">TOTAL : <span class="font-semibold before:content-['₱'] before:mr-[1px]"><?= $row['order_total'] ?></span></p>
@@ -525,7 +525,7 @@ function showCompletedProducts($userID)
                 <!-- Top -->
                 <div class="hidden md:flex justify-end sm:justify-between">
                     <div class="hidden gap-2 sm:flex">
-                        <img class="w-5 h-5 object-contain" src="<?= "/nstudio/img/$row[order_status].svg" ?>" alt="delivered">
+                        <img class="w-5 h-5 object-contain" src="<?= base_path("img/$row[order_status].svg") ?>" alt="delivered">
                         <h1 class="font-semibold uppercase text-sm text-[#095d40]"><?= $row['order_status'] ?></h1>
                     </div>
                     <h1 class="text-sm sm:block hidden self-end">
@@ -534,7 +534,7 @@ function showCompletedProducts($userID)
                 </div>
                 <div class="w-full flex items-center gap-2">
                     <div class="h-48 md:h-44 sm:h-40 shrink-0">
-                        <a href="<?= "/nstudio/views/product.php?id={$product_id}&colour={$colour_id}" ?>">
+                        <a href="<?= base_path("views/product.php?id={$product_id}&colour={$colour_id}") ?>">
                             <img class="max-w-full h-full object-cover" src="<?= product_image_url($row['product_image1']) ?>" alt="image">
                         </a>
                     </div>
@@ -555,7 +555,7 @@ function showCompletedProducts($userID)
                         </div>
                         <div class="flex justify-between sm:justify-end items-end">
                             <div class="flex gap-2 sm:hidden">
-                                <img class="w-5 h-5 object-contain" src="<?= "/nstudio/img/$row[order_status].svg" ?>" alt="delivered">
+                                <img class="w-5 h-5 object-contain" src="<?= base_path("img/$row[order_status].svg") ?>" alt="delivered">
                                 <h1 class="font-semibold uppercase text-sm text-[#095d40]"><?= $row['order_status'] ?></h1>
                             </div>
                             <p class="text-lg sm:text-base">TOTAL: <span class="font-semibold before:content-['₱'] before:mr-[1px]"><?= $row['order_total'] ?></span></p>
@@ -571,7 +571,7 @@ function showCompletedProducts($userID)
                     </div>
                     <div class="w-full flex justify-end sm:justify-between gap-3 xs:gap-[4px] uppercase">
                         <div class="w-[10rem] h-[2.5rem] border border-[#101010] bg-[#101010] text-white">
-                            <a href="<?= "/nstudio/views/product.php?id={$product_id}&colour={$colour_id}" ?>">
+                            <a href="<?= base_path("views/product.php?id={$product_id}&colour={$colour_id}") ?>">
                                 <button id="buyAgainBtn" class="text-sm w-full h-full">Buy Again</button>
                             </a>
                         </div>
@@ -639,7 +639,7 @@ function showCancelledOrders($userID)
                 <!-- Top -->
                 <div class="hidden md:flex justify-end sm:justify-between">
                     <div class="hidden gap-2 sm:flex">
-                        <img class="w-5 h-5 object-contain" src="<?= "/nstudio/img/$row[order_status].svg" ?>" alt="delivered">
+                        <img class="w-5 h-5 object-contain" src="<?= base_path("img/$row[order_status].svg") ?>" alt="delivered">
                         <h1 class="font-semibold uppercase text-sm text-[#ff5555]"><?= $row['order_status'] ?></h1>
                     </div>
                     <h1 class="text-sm sm:block hidden self-end">
@@ -648,7 +648,7 @@ function showCancelledOrders($userID)
                 </div>
                 <div class="w-full flex items-center gap-2">
                     <div class="h-48 sm:h-44 xs:h-40 shrink-0">
-                        <a href="<?= "/nstudio/views/product.php?id={$product_id}&colour={$colour_id}" ?>">
+                        <a href="<?= base_path("views/product.php?id={$product_id}&colour={$colour_id}") ?>">
                             <img class="max-w-full h-full object-cover" src="<?= $product_img ?>" alt="">
                         </a>
                     </div>
@@ -668,7 +668,7 @@ function showCancelledOrders($userID)
                         </div>
                         <div class="flex justify-between sm:justify-end items-end">
                             <div class="flex gap-1 sm:hidden">
-                                <img class="w-5 h-5 object-contain" src="<?= "/nstudio/img/$row[order_status].svg" ?>" alt="">
+                                <img class="w-5 h-5 object-contain" src="<?= base_path("img/$row[order_status].svg") ?>" alt="">
                                 <h1 class="font-semibold uppercase text-sm text-[#ff5555]"><?= $row['order_status'] ?></h1>
                             </div>
                             <p class="text-lg sm:text-base">TOTAL : <span class="font-semibold before:content-['₱'] before:mr-[1px]"><?= $row['order_total'] ?></span></p>

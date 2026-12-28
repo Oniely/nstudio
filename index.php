@@ -58,7 +58,7 @@ $homeActive = "active";
                 <!-- Sub Header -->
                 <div class="container flex justify-between mt-4 mb-3">
                     <h3 class="text-2xl font-[600] font-['Lato']">FOR MEN</h3>
-                    <a class="text-xl underline decoration-1 font-['Lato'] text-[#505050] font-semibold" href="/nstudio/men.php">View all</a>
+                    <a class="text-xl underline decoration-1 font-['Lato'] text-[#505050] font-semibold" href="<?= base_path('men.php') ?>">View all</a>
                 </div>
                 <!-- MEN PRODUCT -->
                 <div class="container flex flex-wrap md:grid md:grid-cols-2 md:gap-8 xs:gap-4 place-items-center justify-evenly items-center md:px-3 animate__animated fadeIn">
@@ -74,7 +74,7 @@ $homeActive = "active";
                 <!-- Sub Header -->
                 <div class="container flex justify-between mt-4 mb-3">
                     <h3 class="text-2xl font-[600] font-['Lato']">FOR WOMEN</h3>
-                    <a class="text-xl underline decoration-1 font-['Lato'] text-[#505050] font-semibold" href="/nstudio/women.php">View all</a>
+                    <a class="text-xl underline decoration-1 font-['Lato'] text-[#505050] font-semibold" href="<?= base_path('women.php') ?>">View all</a>
                 </div>
                 <!-- WOMEN PRODUCT -->
                 <div class="container flex flex-wrap md:grid md:grid-cols-2 md:gap-8 xs:gap-4 place-items-center justify-evenly items-center md:px-3 mb-6 animate__animated fadeIn">

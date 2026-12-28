@@ -8,7 +8,7 @@ require "../THE_DASHBOARD.php";
 if (isset($_SESSION['id']) && $_SESSION['id'] !== "") {
     $userID = $_SESSION['id'];
 } else {
-    header("Location: /nstudio/login.php");
+    header('Location: ' . base_path('login.php'));
 }
 
 echo showToShipOrders($userID);

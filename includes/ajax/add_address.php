@@ -9,7 +9,7 @@ require '../connection.php';
 if (isset($_SESSION['id']) && $_SESSION['id'] !== "") {
     $userID = $_SESSION['id'];
 } else {
-    header("Location: /nstudio/login.php");
+    header('Location: ' . base_path('login.php'));
 }
 
 if ($_SERVER['REQUEST_METHOD'] == "POST") {
@@ -62,7 +62,7 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
                 $html .= '<div class="font-semibold flex justify-between">';
                 $html .= '<h1 class="is_default">' . ($default == 1 ? 'Default' : '') . '</h1>';
                 $html .= '<button class="deleteBtn p-1 active:scale-90" data-address-id="' . $address['id'] . '">';
-                $html .= '<img class="w-4 h-4 object-cover pointer-events-none" src="/nstudio/img/x.svg" alt="x">';
+                $html .= '<img class="w-4 h-4 object-cover pointer-events-none" src="' . base_path('img/x.svg') . '" alt="x">';
                 $html .= '</button>';
                 $html .= '</div>';
                 $html .= '<div class="font-medium leading-[1.2rem]">';

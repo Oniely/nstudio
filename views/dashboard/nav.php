@@ -5,7 +5,7 @@
         <a class="rounded py-1 text-start px-2 md:px-0 w-[8rem] relative <?= @$profile ? 'font-medium underline' : '' ?>" href="profile.php">Profile</a>
         <a class="rounded py-1 text-start px-2 md:px-0 w-[8rem] relative <?= @$purchases ? 'font-medium underline' : '' ?>" href="purchases.php">My Purchases</a>
         <a class="rounded py-1 text-start px-2 md:px-0 w-[8rem] relative <?= @$address ? 'font-medium underline' : '' ?>" href="address.php">Address</a>
-        <a class="rounded py-1 text-start px-2 md:px-0 w-[8rem] relative" href="/nstudio/includes/logout.php">Sign Out</a>
+        <a class="rounded py-1 text-start px-2 md:px-0 w-[8rem] relative" href="<?= base_path('includes/logout.php') ?>">Sign Out</a>
     </div>
 </div>
 

@@ -8,7 +8,7 @@ require "../includes/THE_FUNCTIONS.php";
 if (isset($_SESSION["id"]) && $_SESSION["id"] !== "") {
     $userID = $_SESSION["id"];
 } else {
-    header('location: /nstudio/login.php');
+    header('Location: ' . base_path('login.php'));
     exit;
 }
 
@@ -122,7 +122,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST["pay"])) {
         if (isset($_SESSION['BUYNOW']) && $_SESSION['BUYNOW'] == true) {
             unset($_SESSION["BUYNOW"]);
             unset($_SESSION["product_items"]);
-            header('location: /nstudio/views/dashboard/purchases.php');
+            header('Location: ' . base_path('views/dashboard/purchases.php'));
             exit();
         } else {
             // ELSE MEANING THE USER CAME FROM CART PAGE SO REMOVE ALL CART ITEMS THAT GOT CHECKOUT
@@ -132,7 +132,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST["pay"])) {
             $deleteCartQuery->execute();
 
             unset($_SESSION["product_items"]);
-            header('location: /nstudio/views/dashboard/purchases.php');
+            header('Location: ' . base_path('views/dashboard/purchases.php'));
             exit();
         }
     } else {
