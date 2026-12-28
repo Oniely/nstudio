@@ -6,11 +6,6 @@
 
 require_once "THE_FUNCTIONS.php";
 
-function blobToImage($blob, $path)
-{
-    blobToImageConverter($blob, $path);
-}
-
 function getProductColourAndSize($product_item_id)
 {
     require 'connection.php';
@@ -144,10 +139,7 @@ function showToPayOrder($userID)
 
     if ($result && $result->num_rows > 0) {
         while ($row = $result->fetch_assoc()) :
-            $img = $row['product_image1'];
-            $path = "/nstudio/img/product/prod" . $row['product_item_id'] . ".png";
-            blobToImage($img, $path);
-            $product_img = "/nstudio/img/product/prod" . $row['product_item_id'] . ".png";
+            $product_img = product_image_url($row['product_image1']);
 
             $orderItemCount = getOrderItemCount($row['order_id']);
 
@@ -267,10 +259,7 @@ function showToShipOrders($userID)
 
     if ($result && $result->num_rows > 0) {
         while ($row = $result->fetch_assoc()) :
-            $img = $row['product_image1'];
-            $path = "/nstudio/img/product/prod" . $row['product_item_id'] . ".png";
-            blobToImage($img, $path);
-            $product_img = "/nstudio/img/product/prod" . $row['product_item_id'] . ".png";
+            $product_img = product_image_url($row['product_image1']);
 
             $orderItemCount = getOrderItemCount($row['order_id']);
 
@@ -392,10 +381,7 @@ function showToReceiveOrders($userID)
 
     if ($result && $result->num_rows > 0) {
         while ($row = $result->fetch_assoc()) :
-            $img = $row['product_image1'];
-            $path = "/nstudio/img/product/prod" . $row['product_item_id'] . ".png";
-            blobToImage($img, $path);
-            $product_img = "/nstudio/img/product/prod" . $row['product_item_id'] . ".png";
+            $product_img = product_image_url($row['product_image1']);
 
             $orderItemCount = getOrderItemCount($row['order_id']);
 
@@ -481,10 +467,12 @@ function showCompletedProducts($userID)
     $sql = 'SELECT
             shop_order_tbl.*,
             order_line_tbl.*,
-            order_line_tbl.quantity order_quantity
+            order_line_tbl.quantity order_quantity,
+            product_item.product_image1
             FROM
             shop_order_tbl
             JOIN order_line_tbl ON shop_order_tbl.id = order_line_tbl.order_id
+            JOIN product_item ON order_line_tbl.product_item_id = product_item.id
             WHERE
             shop_order_tbl.user_id = ?
             AND shop_order_tbl.order_status = "COMPLETED"';
@@ -547,7 +535,7 @@ function showCompletedProducts($userID)
                 <div class="w-full flex items-center gap-2">
                     <div class="h-48 md:h-44 sm:h-40 shrink-0">
                         <a href="<?= "/nstudio/views/product.php?id={$product_id}&colour={$colour_id}" ?>">
-                            <img class="max-w-full h-full object-cover" src="<?= "/nstudio/img/product/prod$row[product_item_id].png" ?>" alt="image">
+                            <img class="max-w-full h-full object-cover" src="<?= product_image_url($row['product_image1']) ?>" alt="image">
                         </a>
                     </div>
                     <div class="w-full flex flex-col justify-between gap-1 h-full px-2">
@@ -630,10 +618,7 @@ function showCancelledOrders($userID)
 
     if ($result && $result->num_rows > 0) {
         while ($row = $result->fetch_assoc()) :
-            $img = $row['product_image1'];
-            $path = "/nstudio/img/product/prod" . $row['product_item_id'] . ".png";
-            blobToImage($img, $path);
-            $product_img = "/nstudio/img/product/prod" . $row['product_item_id'] . ".png";
+            $product_img = product_image_url($row['product_image1']);
 
             $orderItemCount = getOrderItemCount($row['order_id']);
 

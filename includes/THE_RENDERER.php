@@ -18,11 +18,6 @@ class ProductRenderer
         $this->db = $db;
     }
 
-    public function blobToImage($blobData, $outputPath)
-    {
-        return blobToImageConverter($blobData, $outputPath);
-    }
-
     public function showFallbackMessage($msg)
     {
 ?>
@@ -30,6 +25,17 @@ class ProductRenderer
             <h1 class="text-2xl text-[#101010] bg-gray-200 p-10 px-24 rounded-lg whitespace-nowrap"><?= $msg ?></h1>
         </div>
         <?php
+    }
+
+    public function productImages($row)
+    {
+        $images = [];
+        foreach ([1, 2, 3] as $n) {
+            if (!empty($row["product_image$n"])) {
+                $images[$n] = product_image_url($row["product_image$n"]);
+            }
+        }
+        return $images;
     }
 
     public function showColorButtons($product_id, $type = 'card')
@@ -196,22 +202,7 @@ class ProductRenderer
             return;
         }
 
-        $rootPath = $_SERVER['DOCUMENT_ROOT'];
-        $outputPathsArray = [
-            "/nstudio/img/product/{$row['id']}_image1.png",
-            "/nstudio/img/product/{$row['id']}_image2.png",
-            "/nstudio/img/product/{$row['id']}_image3.png"
-        ];
-
-        $blobDataArray = [
-            $row['product_image1'],
-            $row['product_image2'],
-            $row['product_image3']
-        ];
-        for ($i = 0; $i < count($blobDataArray); $i++) {
-            $this->blobToImage($blobDataArray[$i], $outputPathsArray[$i]);
-        }
-
+        $images = $this->productImages($row);
         ?>
         <div class="parent-container container min-h-screen pt-[5rem] pb-[1rem] relative md:hidden">
             <div class="flex items-center font-semibold px-[4rem] lgt:px-[2rem]">
@@ -222,20 +213,16 @@ class ProductRenderer
 
             <div class="flex items-start pt-[1rem] px-[4rem] lgt:px-[2rem] relative">
                 <div id="leftContainer" class="overflowYelement w-[9rem] lgt:hidden flex flex-col sticky top-12 h-[37rem] overflow-y-auto gap-2">
-                    <a href="#rimg1">
-                        <img fetchpriority="high" class="max-w-full h-[13rem] object-cover cursor-pointer hover:opacity-90 hoverProduct" id="limg1" src="<?= "/nstudio/img/product/{$row['id']}_image1.png" ?>" alt=" img1" draggable="false" />
-                    </a>
-                    <a href="#rimg2">
-                        <img fetchpriority="high" class="max-w-full h-[13rem] object-cover cursor-pointer hover:opacity-90 hoverProduct" id="limg2" src="<?= "/nstudio/img/product/{$row['id']}_image2.png" ?>" alt=" img2" draggable="false" />
-                    </a>
-                    <a href="#rimg3">
-                        <img fetchpriority="high" class="max-w-full h-[13rem] object-cover cursor-pointer hover:opacity-90 hoverProduct" id="limg3" src="<?= "/nstudio/img/product/{$row['id']}_image3.png" ?>" alt=" img3" draggable="false" />
-                    </a>
+                    <?php foreach ($images as $n => $src) : ?>
+                        <a href="#rimg<?= $n ?>">
+                            <img fetchpriority="high" class="max-w-full h-[13rem] object-cover cursor-pointer hover:opacity-90 hoverProduct" id="limg<?= $n ?>" src="<?= $src ?>" alt=" img<?= $n ?>" draggable="false" />
+                        </a>
+                    <?php endforeach; ?>
                 </div>
                 <div id="rightContainer" class="flex flex-col ml-[4rem] lgt:ml-0 gap-2">
-                    <img fetchpriority="low" class="max-w-full h-[40rem] lgt:h-[45rem] object-cover cursor-auto" id="rimg1" src="<?= "/nstudio/img/product/{$row['id']}_image1.png" ?>" alt="img1" draggable="false" />
-                    <img fetchpriority="low" class="max-w-full h-[40rem] lgt:h-[45rem] object-cover cursor-auto" id="rimg2" src="<?= "/nstudio/img/product/{$row['id']}_image2.png" ?>" draggable="false" />
-                    <img fetchpriority="low" class="max-w-full h-[40rem] lgt:h-[45rem] object-cover cursor-auto" id="rimg3" src="<?= "/nstudio/img/product/{$row['id']}_image3.png" ?>" alt="img3" draggable="false" />
+                    <?php foreach ($images as $n => $src) : ?>
+                        <img fetchpriority="low" class="max-w-full h-[40rem] lgt:h-[45rem] object-cover cursor-auto" id="rimg<?= $n ?>" src="<?= $src ?>" alt="img<?= $n ?>" draggable="false" />
+                    <?php endforeach; ?>
                 </div>
                 <form id="productForm" class="productForm flex flex-col justify-start gap-6 sticky top-12 ml-[4rem] lgt:ml-[2rem] w-[26rem]">
                     <div class="flex flex-col text-xl">
@@ -381,6 +368,7 @@ class ProductRenderer
 
     public function mobileViewProduct($row)
     {
+        $images = $this->productImages($row);
     ?>
         <div class="parent-container container min-h-screen pt-[4rem] pb-[1rem] relative md:block hidden">
             <div class="flex items-center text-sm font-medium px-[4rem] md:px-[2rem] sm:px-[1rem]">
@@ -392,16 +380,12 @@ class ProductRenderer
             <form id="productForm" class="productForm flex flex-col w-full justify-start gap-6 sticky top-4 py-[2rem]">
                 <div class="flex items-start px-[4rem] md:px-[0]">
                     <div id="imageSlider" class="flex w-full overflow-auto snap-x snap-mandatory">
-                        <span id="counter" class="absolute top-[3rem] md:top-[2.5rem] left-[1rem] md:left-[0.5rem] px-2 bg-gray-600 rounded-xl text-white md:text-sm xs:text-xs">1/3</span>
-                        <div class="w-full shrink-0 snap-start snap-always">
-                            <img fetchpriority="high" id="image1" class="img1 max-w-full w-full h-full object-cover object-top" src="<?= "/nstudio/img/product/{$row['id']}_image1.png" ?>" alt="image1" />
-                        </div>
-                        <div class="w-full shrink-0 snap-start snap-always">
-                            <img fetchpriority="low" id="image2" class="img2 max-w-full w-full h-full object-cover object-top" src="<?= "/nstudio/img/product/{$row['id']}_image2.png" ?>" alt="image2" />
-                        </div>
-                        <div class="w-full shrink-0 snap-start snap-always">
-                            <img fetchpriority="low" id="image3" class="img3 max-w-full w-full h-full object-cover object-top" src="<?= "/nstudio/img/product/{$row['id']}_image3.png" ?>" alt="image3" />
-                        </div>
+                        <span id="counter" class="absolute top-[3rem] md:top-[2.5rem] left-[1rem] md:left-[0.5rem] px-2 bg-gray-600 rounded-xl text-white md:text-sm xs:text-xs">1/<?= count($images) ?></span>
+                        <?php foreach ($images as $n => $src) : ?>
+                            <div class="w-full shrink-0 snap-start snap-always">
+                                <img fetchpriority="<?= $n === 1 ? 'high' : 'low' ?>" id="image<?= $n ?>" class="img<?= $n ?> max-w-full w-full h-full object-cover object-top" src="<?= $src ?>" alt="image<?= $n ?>" />
+                            </div>
+                        <?php endforeach; ?>
                     </div>
                 </div>
                 <div class="flex flex-col text-3xl sm:text-xl px-[1rem]">
@@ -795,9 +779,7 @@ class ProductRenderer
 
     public function renderCheckoutProducts($row)
     {
-        $blob = $row['product_image1'];
-        $path = "/nstudio/img/product/$row[id]_image1.png";
-        $this->blobToImage($blob, $path);
+        $path = product_image_url($row['product_image1']);
     ?>
         <div class="flex justify-between items-start w-full min-w-[40vw] md:min-w-[min(100%,30rem)] border-b py-3 pr-2">
             <div class="flex justify-between items-start gap-5 w-[min(100%,30rem)]">
@@ -822,9 +804,7 @@ class ProductRenderer
 
     public function renderBuyNowProduct($row)
     {
-        $blob = $row['product_image1'];
-        $path = "/nstudio/img/product/$row[id]_image1.png";
-        $this->blobToImage($blob, $path);
+        $path = product_image_url($row['product_image1']);
 
         $product_items = [];
         $product_items[$row['product_item_id']] = ["quantity" => 1, "price" => $row['price']];
@@ -887,9 +867,7 @@ class ProductRenderer
     }
 
     public function productSuggestions($row) {
-        $blob = $row['product_image1'];
-        $path = "/nstudio/img/product/$row[id]_image1.png";
-        $this->blobToImage($blob, $path);
+        $path = product_image_url($row['product_image1']);
 
         if ($row['quantity'] > 0) {
             $this->productCard($row, $path);

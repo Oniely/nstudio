@@ -16,11 +16,6 @@ class EcommerceStore extends Auth
         $this->render = $render;
     }
 
-    public function blobToImage($blobData, $outputPath)
-    {
-        return blobToImageConverter($blobData, $outputPath);
-    }
-
     public function getUser($user_id)
     {
         $data = $this->db->selectWhere('site_user', 'id', '=', $user_id, 'int');
@@ -35,10 +30,7 @@ class EcommerceStore extends Auth
         }
 
         foreach ($products as $row) {
-            $img = $row['product_image1'];
-            $path = "/nstudio/img/product/prod" . $row['id'] . ".png";
-            $this->blobToImage($img, $path);
-            $img_path = "/nstudio/img/product/prod" . $row['id'] . ".png";
+            $img_path = product_image_url($row['product_image1']);
             if ($row['quantity'] > 0) {
                 $this->render->productCard($row, $img_path);
             }
@@ -52,11 +44,7 @@ class EcommerceStore extends Auth
         $imageData = [];
 
         foreach ($dataSet as $row) {
-            $img = $row['product_image1'];
-            $path = "/nstudio/img/product/prod" . $row['id'] . ".png";
-            $this->blobToImage($img, $path);
-
-            $img_path = "./img/product/prod" . $row['id'] . ".png";
+            $img_path = product_image_url($row['product_image1']);
 
             $imageData[] = [
                 'image' => $img_path,
@@ -98,10 +86,7 @@ class EcommerceStore extends Auth
         }
 
         foreach ($products as $row) {
-            $img = $row['product_image1'];
-            $path = "/nstudio/img/product/prod" . $row['product_item_id'] . ".png";
-            $this->blobToImage($img, $path);
-            $img_path = "/nstudio/img/product/prod" . $row['product_item_id'] . ".png";
+            $img_path = product_image_url($row['product_image1']);
             $this->render->cartProducts($row, $img_path);
         }
     }

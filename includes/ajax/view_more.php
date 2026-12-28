@@ -63,7 +63,7 @@ if ($_SERVER['REQUEST_METHOD'] == "GET") {
                 <div class="w-full flex items-center gap-2">
                     <div class="h-48 md:h-44 sm:h-40 shrink-0">
                         <a href="<?= "/nstudio/views/product.php?id={$product_id}&colour={$colour_id}" ?>">
-                            <img class="max-w-full h-full object-cover" src="<?= "/nstudio/img/product/prod$row[product_item_id].png" ?>" alt="image">
+                            <img class="max-w-full h-full object-cover" src="<?= product_image_url($row['product_image1']) ?>" alt="image">
                         </a>
                     </div>
                     <div class="w-full flex flex-col justify-between gap-1 h-full px-2">
