@@ -99,52 +99,54 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST["pay"])) {
         }
     }
 
-    // INSERT ORDER TO SHOP ORDER TBL
-    $shopSql = "INSERT INTO shop_order_tbl (user_id, payment_method, address_id, order_total, order_status) VALUES (?, ?, ?, ?, ?)";
-    $shopQuery = $conn->prepare($shopSql);
-    $shopQuery->bind_param("isids", $userID, $payment_method, $addressID, $total, $to_pay);
-    $shopQuery->execute();
-
-    // IF SUCCESSFUL, INSERT ORDER LINE TO ORDER LINE TBL
-    if ($shopQuery->affected_rows == 1) {
+    // Order, order lines, stock and cart change together or not at all
+    $outOfStock = false;
+    $conn->begin_transaction();
+    try {
+        $shopQuery = $conn->prepare("INSERT INTO shop_order_tbl (user_id, payment_method, address_id, order_total, order_status) VALUES (?, ?, ?, ?, ?)");
+        $shopQuery->bind_param("isids", $userID, $payment_method, $addressID, $total, $to_pay);
+        $shopQuery->execute();
         $orderID = $conn->insert_id;
-        // LOOP THROUGH EACH PRODUCT AND INSERT TO ORDER LINE TBL
+
+        $orderQuery = $conn->prepare("INSERT INTO order_line_tbl (product_item_id, order_id, quantity, price) VALUES (?, ?, ?, ?)");
+        $stockQuery = $conn->prepare("UPDATE product_item SET quantity = quantity - ? WHERE id = ? AND quantity >= ?");
         foreach ($ordered_products as $id => $product) {
-            $orderSql = "INSERT INTO order_line_tbl (product_item_id, order_id, quantity, price) VALUES (?, ?, ?, ?)";
-            $orderQuery = $conn->prepare($orderSql);
-            $orderQuery->bind_param("iiid", $id, $orderID, $product['quantity'], $product['price']);
-            $orderQuery->execute();
-
-            // IF SUCCESSFUL, UPDATE PRODUCT QUANTITY
-            if ($orderQuery->affected_rows == 1) {
-                $productSql = "UPDATE product_item SET quantity = quantity - ? WHERE id = ?";
-                $productQuery = $conn->prepare($productSql);
-                $productQuery->bind_param("ii", $product['quantity'], $id);
-                $productQuery->execute();
+            $qty = (int) $product['quantity'];
+            $stockQuery->bind_param("iii", $qty, $id, $qty);
+            $stockQuery->execute();
+            if ($stockQuery->affected_rows !== 1) {
+                $outOfStock = true;
+                break;
             }
+            $orderQuery->bind_param("iiid", $id, $orderID, $qty, $product['price']);
+            $orderQuery->execute();
         }
-        // IF BUYNOW IS SET, UNSET IT AND REDIRECT TO DASHBOARD
-        // THE BUY NOW SESSION PURPOSE IS SO WHEN CHECKING OUT THE EXISTING CARTS ITEMS WILL NOT BE DELETED
-        // AND EXIT
-        if (isset($_SESSION['BUYNOW']) && $_SESSION['BUYNOW'] == true) {
-            unset($_SESSION["BUYNOW"]);
-            unset($_SESSION["product_items"]);
-            header('Location: ' . base_path('views/dashboard/purchases.php'));
-            exit();
-        } else {
-            // ELSE MEANING THE USER CAME FROM CART PAGE SO REMOVE ALL CART ITEMS THAT GOT CHECKOUT
-            $deleteCartSql = "DELETE FROM cart_tbl WHERE user_id = ?";
-            $deleteCartQuery = $conn->prepare($deleteCartSql);
-            $deleteCartQuery->bind_param("i", $userID);
-            $deleteCartQuery->execute();
 
-            unset($_SESSION["product_items"]);
-            header('Location: ' . base_path('views/dashboard/purchases.php'));
-            exit();
+        if ($outOfStock) {
+            $conn->rollback();
+        } else {
+            if (empty($_SESSION['BUYNOW'])) {
+                $deleteCartQuery = $conn->prepare("DELETE FROM cart_tbl WHERE user_id = ?");
+                $deleteCartQuery->bind_param("i", $userID);
+                $deleteCartQuery->execute();
+            }
+            $conn->commit();
         }
-    } else {
-        echo "<script>alert('Failed to place the order to order line.')</script>";
+    } catch (mysqli_sql_exception $ex) {
+        $conn->rollback();
+        error_log('Checkout failed: ' . $ex->getMessage());
+        echo "<script>alert('Something went wrong placing your order. Please try again.'); location.href = " . json_encode(base_path('views/cart.php')) . ";</script>";
+        exit();
     }
+
+    if ($outOfStock) {
+        echo "<script>alert('Sorry, one of the items in your order just went out of stock. Please review your cart.'); location.href = " . json_encode(base_path('views/cart.php')) . ";</script>";
+        exit();
+    }
+
+    unset($_SESSION["BUYNOW"], $_SESSION["product_items"]);
+    header('Location: ' . base_path('views/dashboard/purchases.php'));
+    exit();
 } else {
     header('Location: ' . base_path('views/cart.php'));
     exit();

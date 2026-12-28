@@ -18,6 +18,11 @@ PASS="Sm0ke-pass!"
 pass() { echo "PASS  $*"; }
 fail() { echo "FAIL  $*"; FAILS=$((FAILS + 1)); }
 
+# Stock checks read the local Docker DB, so they only run against localhost
+dbq() { docker compose exec -T db sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" -N ecommerce_db 2>/dev/null' <<< "$1"; }
+DB_CHECKS=0
+case "$BASE" in http://localhost*|http://127.0.0.1*) dbq "SELECT 1" > /dev/null 2>&1 && DB_CHECKS=1 ;; esac
+
 # fetch NAME URL [curl args...] -> saves body to $PAGES/NAME, prints status code
 fetch() {
     local name="$1" url="$2"
@@ -120,6 +125,7 @@ expect_code 200 "$(fetch edit_cart "$BASE/includes/ajax/edit_cart.php" -G -d act
 expect_body edit_cart '<select' "edit cart returns a size picker"
 
 echo "== Checkout"
+[ "$DB_CHECKS" = 1 ] && stock_before=$(dbq "SELECT quantity FROM product_item WHERE id=$item")
 expect_code 200 "$(fetch checkout "$BASE/views/checkout.php")" "GET checkout"
 code=$(fetch pay "$BASE/includes/payment.php" -d fname=Smoke -d lname=Tester -d "email=$USER1@example.com" \
     --data-urlencode "street_name=12 O'Neil St, Brgy. Uno" -d pcode=1000 -d city=Manila -d "province=Metro Manila" \
@@ -159,6 +165,27 @@ expect_code 200 "$(fetch cancelled "$BASE/includes/ajax/cancelled_products.php")
 expect_body cancelled 'CANCELLED' "order shows as cancelled"
 expect_code 200 "$(fetch purchases2 "$BASE/views/dashboard/purchases.php")" "purchases after cancel"
 expect_body purchases2 'No - To pay items' "to-pay tab is empty"
+fetch cancel_again "$BASE/includes/ajax/cancel_order.php" -d "orderID=$order" > /dev/null
+expect_body cancel_again '^ERROR$' "cancelling twice is refused"
+
+if [ "$DB_CHECKS" = 1 ]; then
+    echo "== Stock"
+    stock_after=$(dbq "SELECT quantity FROM product_item WHERE id=$item")
+    [ "$stock_after" = "$stock_before" ] && pass "stock restored after cancel ($stock_after)" || fail "stock $stock_before before order, $stock_after after cancel"
+    fetch add_cart2 "$BASE/includes/ajax/add_to_cart.php" -d action=add_to_cart -d "colour=$colour" -d "size=$size" > /dev/null
+    fetch checkout2 "$BASE/views/checkout.php" > /dev/null
+    orders_before=$(dbq "SELECT COUNT(*) FROM shop_order_tbl")
+    dbq "UPDATE product_item SET quantity=0 WHERE id=$item"
+    fetch pay_oos "$BASE/includes/payment.php" -d fname=Smoke -d lname=Tester -d "email=$USER1@example.com" \
+        -d "street_name=1 Test St" -d pcode=1000 -d city=Manila -d "province=Metro Manila" \
+        -d country=Philippines -d contact_number=09170000000 -d "payment_method=CASH ON DELIVERY" -d "pay=Pay Now" > /dev/null
+    dbq "UPDATE product_item SET quantity=$stock_before WHERE id=$item"
+    expect_body pay_oos 'out of stock' "checkout refused when stock runs out"
+    orders_after=$(dbq "SELECT COUNT(*) FROM shop_order_tbl")
+    [ "$orders_after" = "$orders_before" ] && pass "no order created when out of stock" || fail "order created despite no stock"
+    fetch cart_oos "$BASE/views/cart.php" > /dev/null
+    grep -q "data-delete-item-id=\"$item\"" "$PAGES/cart_oos" && pass "cart kept after failed checkout" || fail "cart emptied by failed checkout"
+fi
 
 echo "== Asset check"
 if grep -rq '/nstudio/' "$PAGES"; then fail "a page still references /nstudio/"; else pass "no /nstudio/ references in fetched pages"; fi
