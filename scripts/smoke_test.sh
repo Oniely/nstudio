@@ -28,7 +28,16 @@ fetch() {
     local name="$1" url="$2"
     shift 2
     echo "$name $url" >> "$WORK/urls.txt"
-    curl -s -o "$PAGES/$name" -w '%{http_code}' -b "$JAR" -c "$JAR" "$@" "$url"
+    curl -s -o "$PAGES/$name" -w '%{http_code}' -b "$JAR" -c "$JAR" -H "X-CSRF-Token: $(cat "$WORK/token" 2>/dev/null)" "$@" "$url"
+    save_token "$PAGES/$name" "$WORK/token"
+}
+
+# Remember the CSRF token from the last page that had one
+save_token() {
+    local t
+    t=$(grep -oE 'name="csrf-token" content="[a-f0-9]+"' "$1" 2>/dev/null | head -1 | sed 's/.*content="//; s/"$//')
+    [ -n "$t" ] && echo "$t" > "$2"
+    return 0
 }
 
 expect_code() {
@@ -87,7 +96,8 @@ code=$(fetch sqli_login2 "$BASE/login.php" --data-urlencode "usernameEmail=demo'
 expect_body sqli_login2 'Incorrect Credentials' "login comment injection rejected"
 fetch sqli_userauth "$BASE/includes/ajax/user_auth.php" -G --data-urlencode "username=' OR '1'='1" > /dev/null
 expect_body sqli_userauth '^false$' "username check injection returns false"
-rm -f "$JAR"
+rm -f "$JAR" "$WORK/token"
+fetch fresh_session "$BASE/login.php" > /dev/null
 
 echo "== Signup and login"
 code=$(fetch signup_post "$BASE/signup.php" -d fname=Smoke -d lname=Tester -d contact=09170000000 \
@@ -124,6 +134,12 @@ colour_value=$(grep -oE 'data-colour-value="[^"]+"' "$PAGES/cart" | head -1 | se
 expect_code 200 "$(fetch edit_cart "$BASE/includes/ajax/edit_cart.php" -G -d action=edit -d "product_id=$product_id" -d "item_id=$item" --data-urlencode "colour_value=$colour_value")" "edit cart variations"
 expect_body edit_cart '<select' "edit cart returns a size picker"
 
+echo "== CSRF"
+code=$(curl -s -o "$PAGES/nocsrf_ajax" -w '%{http_code}' -b "$JAR" -H "X-Requested-With: XMLHttpRequest" "$BASE/includes/ajax/add_to_cart.php" -d action=add_to_cart -d "colour=$colour" -d "size=$size")
+expect_code 403 "$code" "ajax POST without token is refused"
+code=$(curl -s -o "$PAGES/badcsrf_form" -w '%{http_code}' -b "$JAR" "$BASE/includes/payment.php" -d csrf_token=wrong -d "pay=Pay Now")
+expect_code 403 "$code" "form POST with a wrong token is refused"
+
 echo "== Checkout"
 [ "$DB_CHECKS" = 1 ] && stock_before=$(dbq "SELECT quantity FROM product_item WHERE id=$item")
 expect_code 200 "$(fetch checkout "$BASE/views/checkout.php")" "GET checkout"
@@ -144,10 +160,11 @@ expect_body address "O&#039;Neil" "saved address shown (escaped)"
 expect_code 200 "$(fetch profile "$BASE/views/dashboard/profile.php")" "GET profile"
 
 echo "== Order ownership"
-code=$(curl -s -o /dev/null -w '%{http_code}' -c "$JAR2" -b "$JAR2" "$BASE/signup.php" -d fname=Other -d lname=User -d contact=09170000001 \
+curl -s -o "$WORK/p2" -c "$JAR2" -b "$JAR2" "$BASE/signup.php"; save_token "$WORK/p2" "$WORK/token2"; T2=$(cat "$WORK/token2")
+code=$(curl -s -o /dev/null -w '%{http_code}' -c "$JAR2" -b "$JAR2" -H "X-CSRF-Token: $T2" "$BASE/signup.php" -d fname=Other -d lname=User -d contact=09170000001 \
     -d "username=$USER2" -d "email=$USER2@example.com" -d "password=$PASS" -d "confirmPass=$PASS" -d submit=1)
-curl -s -o /dev/null -c "$JAR2" -b "$JAR2" "$BASE/login.php" -d "usernameEmail=$USER2" -d "password=$PASS" -d submit=1
-other=$(curl -s -b "$JAR2" "$BASE/includes/ajax/cancel_order.php" -d "orderID=$order")
+curl -s -o /dev/null -c "$JAR2" -b "$JAR2" -H "X-CSRF-Token: $T2" "$BASE/login.php" -d "usernameEmail=$USER2" -d "password=$PASS" -d submit=1
+other=$(curl -s -b "$JAR2" -H "X-CSRF-Token: $T2" "$BASE/includes/ajax/cancel_order.php" -d "orderID=$order")
 [ "$other" = "ERROR" ] && pass "another user cannot cancel the order" || fail "another user cancel returned: $other"
 other=$(curl -s -b "$JAR2" "$BASE/includes/ajax/view_more.php?orderID=$order")
 [ -z "$(echo "$other" | tr -d '[:space:]')" ] && pass "another user cannot view the order" || fail "another user can view the order"

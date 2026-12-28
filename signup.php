@@ -1,6 +1,8 @@
 <?php
 
-session_start();
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 
 if (isset($_SESSION["id"]) && $_SESSION["id"] !== "") {
     header('location: login.php');
@@ -30,6 +32,7 @@ $Auth = new Auth($db);
                 <img class="w-full h-full object-cover" src="./img/nechma_logo.svg" alt="" />
             </div>
             <form method="POST" id="signUpForm" class="w-full h-full flex flex-col items-center gap-[1.2rem] md:gap-[15px] text-[14px] text-[#101010]">
+                <?= csrf_field() ?>
                 <?php
 
                 if (isset($_POST['submit'])) {

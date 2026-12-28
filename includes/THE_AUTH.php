@@ -43,11 +43,11 @@ class Auth
                 $_SESSION['id'] = $row['id'];
                 return true;
             } else {
-                session_destroy();
+                unset($_SESSION["id"]);
                 return false;
             }
         } else {
-            session_destroy();
+            unset($_SESSION["id"]);
             return false;
         }
     }

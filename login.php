@@ -2,7 +2,9 @@
 
 require_once __DIR__ . '/includes/config.php';
 
-session_start();
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 
 if (isset($_SESSION["id"]) && $_SESSION["id"] !== "") {
     header('Location: ' . base_path());
@@ -30,6 +32,7 @@ $Auth = new Auth($db);
                 <img class="w-full h-full object-cover" src="./img/nechma_logo.svg" alt="" />
             </div>
             <form method="POST" class="w-full h-full flex flex-col items-center gap-[1.2rem] text-[14px] text-[#101010]">
+                <?= csrf_field() ?>
                 <?php
 
                 include_once "./includes/auth.php";
