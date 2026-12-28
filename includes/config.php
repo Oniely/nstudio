@@ -155,3 +155,25 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' && PHP_SAPI !== 'cli') {
 
 ini_set('display_errors', is_production() ? '0' : '1');
 ini_set('log_errors', '1');
+
+// Uncaught errors get a plain friendly page instead of a blank 500
+set_exception_handler(function (Throwable $e) {
+    error_log('Uncaught ' . get_class($e) . ': ' . $e->getMessage() . ' in ' . $e->getFile() . ':' . $e->getLine());
+    $dbDown = $e instanceof mysqli_sql_exception || $e instanceof PDOException || $e->getMessage() === 'Database connection failed.';
+    while (ob_get_level() > 0) {
+        ob_end_clean();
+    }
+    if (!headers_sent()) {
+        http_response_code($dbDown ? 503 : 500);
+        header('Content-Type: text/html; charset=utf-8');
+        if ($dbDown) {
+            header('Retry-After: 60');
+        }
+    }
+    $title = $dbDown ? 'NStudio is taking a short break' : 'Something went wrong';
+    $text = $dbDown ? 'The store is temporarily unavailable. Please try again in a minute.' : 'Please go back and try again.';
+    echo '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
+        . '<title>NStudio</title></head><body style="font-family:system-ui,sans-serif;display:flex;min-height:100vh;align-items:center;justify-content:center;margin:0;color:#101010">'
+        . '<div style="text-align:center;padding:2rem"><h1 style="font-weight:600">' . $title . '</h1><p>' . $text . '</p>'
+        . '<p><a href="' . e(base_path()) . '" style="color:#101010">Back to the shop</a></p></div></body></html>';
+});
