@@ -1,0 +1,38 @@
+services:
+  - type: web
+    name: nstudio
+    runtime: docker
+    plan: free
+    region: singapore
+    healthCheckPath: /healthz.php
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: APP_BASE_PATH
+        value: /
+      - key: DB_HOST
+        sync: false
+      - key: DB_PORT
+        sync: false
+      - key: DB_USER
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: DB_NAME
+        value: ecommerce_db
+      - key: DB_SSL
+        value: "on"
+      - key: DB_SSL_CA
+        value: /etc/ssl/certs/ca-certificates.crt
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_PORT
+        value: "465"
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASSWORD
+        sync: false
+      - key: SMTP_FROM
+        sync: false
+      - key: SMTP_FROM_NAME
+        value: Nechma Studio

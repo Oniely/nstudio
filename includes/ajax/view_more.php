@@ -8,7 +8,8 @@ require "../THE_DASHBOARD.php";
 if (isset($_SESSION['id']) && $_SESSION['id'] !== "") {
     $userID = $_SESSION['id'];
 } else {
-    header("Location: /nstudio/login.php");
+    header('Location: ' . base_path('login.php'));
+    exit;
 }
 
 if ($_SERVER['REQUEST_METHOD'] == "GET") {
@@ -26,11 +27,13 @@ if ($_SERVER['REQUEST_METHOD'] == "GET") {
                 JOIN product_item ON order_line_tbl.product_item_id = product_item.id
                 JOIN shop_order_tbl on shop_order_tbl.id = order_line_tbl.order_id
                 WHERE
-                order_id = ?';
+                order_id = ? AND shop_order_tbl.user_id = ?';
+    } else {
+        exit;
     }
 
     $query = $conn->prepare($sql);
-    $query->bind_param('i', $order_id);
+    $query->bind_param('ii', $order_id, $userID);
     $query->execute();
     $result = $query->get_result();
 
@@ -53,7 +56,7 @@ if ($_SERVER['REQUEST_METHOD'] == "GET") {
                 <!-- Top -->
                 <div class="hidden md:flex justify-end sm:justify-between">
                     <div class="hidden gap-2 sm:flex">
-                        <img class="w-5 h-5 object-contain" src="<?= "/nstudio/img/$row[order_status].svg" ?>" alt="delivered">
+                        <img class="w-5 h-5 object-contain" src="<?= base_path("img/$row[order_status].svg") ?>" alt="delivered">
                         <h1 class="font-semibold uppercase text-sm <?= $row['order_status'] == "CANCELLED" ? 'text-[#ff5555]' : 'text-[#095d40]' ?>"><?= $row['order_status'] ?></h1>
                     </div>
                     <h1 class="text-sm sm:block hidden self-end">
@@ -62,8 +65,8 @@ if ($_SERVER['REQUEST_METHOD'] == "GET") {
                 </div>
                 <div class="w-full flex items-center gap-2">
                     <div class="h-48 md:h-44 sm:h-40 shrink-0">
-                        <a href="<?= "/nstudio/views/product.php?id={$product_id}&colour={$colour_id}" ?>">
-                            <img class="max-w-full h-full object-cover" src="<?= "/nstudio/img/product/prod$row[product_item_id].png" ?>" alt="image">
+                        <a href="<?= base_path("views/product.php?id={$product_id}&colour={$colour_id}") ?>">
+                            <img class="max-w-full h-full object-cover" src="<?= product_image_url($row['product_image1']) ?>" alt="image">
                         </a>
                     </div>
                     <div class="w-full flex flex-col justify-between gap-1 h-full px-2">
@@ -83,7 +86,7 @@ if ($_SERVER['REQUEST_METHOD'] == "GET") {
                         </div>
                         <div class="flex justify-between xs:justify-end items-end">
                             <div class="flex gap-1 sm:hidden">
-                                <img class="w-5 h-5 object-contain" src="<?= "/nstudio/img/$row[order_status].svg" ?>" alt="delivered">
+                                <img class="w-5 h-5 object-contain" src="<?= base_path("img/$row[order_status].svg") ?>" alt="delivered">
                                 <h1 class="font-semibold uppercase text-sm <?= $row['order_status'] == "CANCELLED" ? 'text-[#ff5555]' : 'text-[#095d40]' ?>"><?= $row['order_status'] ?></h1>
                             </div>
                             <p class="text-lg sm:text-base">SUBTOTAL: <span class="font-semibold before:content-['₱'] before:mr-[1px]"><?= $row['price'] * $row['order_quantity'] ?></span></p>

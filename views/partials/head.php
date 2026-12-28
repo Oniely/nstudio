@@ -1,18 +1,20 @@
+<?php require_once __DIR__ . '/../../includes/config.php'; ?>
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>NStudio</title>
-    <link rel="icon" href="/nstudio/img/icon.png" sizes="16x16 32x32" />
+    <link rel="icon" href="<?= base_path('img/icon.png') ?>" sizes="16x16 32x32" />
     <!-- Styles -->
-    <link rel="stylesheet" href="/nstudio/styles/style.css"/>
-    <link rel="stylesheet" href="/nstudio/styles/navbar.css"/>
+    <link rel="stylesheet" href="<?= base_path('styles/style.css') ?>"/>
+    <link rel="stylesheet" href="<?= base_path('styles/navbar.css') ?>"/>
 
     <!-- Scripts -->
+    <script>window.BASE_PATH = <?= json_encode(base_path()) ?>;</script>
     <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
-    <script src="/nstudio/script/animation.js" defer></script>
-    <script src="/nstudio/script/nav.js" defer></script>
-    <script src="/nstudio/script/magnet.js" defer></script>
-    <script src="/nstudio/script/search.js" defer></script>
+    <script src="<?= base_path('script/animation.js') ?>" defer></script>
+    <script src="<?= base_path('script/nav.js') ?>" defer></script>
+    <script src="<?= base_path('script/magnet.js') ?>" defer></script>
+    <script src="<?= base_path('script/search.js') ?>" defer></script>
 
     <!-- CDNs -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>

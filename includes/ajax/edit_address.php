@@ -7,15 +7,19 @@ require_once '../connection.php';
 if (isset($_SESSION['id']) && $_SESSION['id'] !== "") {
     $userID = $_SESSION['id'];
 } else {
-    header("Location: /nstudio/login.php");
+    header('Location: ' . base_path('login.php'));
+    exit;
 }
 
 if ($_SERVER['REQUEST_METHOD'] == "GET") {
     if (isset($_GET['address_id'])) {
-        $addressID = $_GET['address_id'];
+        $addressID = (int) $_GET['address_id'];
 
-        $sql = "SELECT address_tbl.*, user_address.is_default FROM user_address INNER JOIN address_tbl ON user_address.address_id = address_tbl.id WHERE user_id = $userID AND id = $addressID";
-        $result = $conn->query($sql);
+        $sql = "SELECT address_tbl.*, user_address.is_default FROM user_address INNER JOIN address_tbl ON user_address.address_id = address_tbl.id WHERE user_id = ? AND id = ?";
+        $query = $conn->prepare($sql);
+        $query->bind_param('ii', $userID, $addressID);
+        $query->execute();
+        $result = $query->get_result();
 
         if ($result && $result->num_rows > 0) {
             // Fetch the row data

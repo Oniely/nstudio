@@ -5,11 +5,13 @@ global $conn;
 session_start();
 
 require_once '../connection.php';
+require_once '../THE_FUNCTIONS.php';
 
 if (isset($_SESSION['id']) && $_SESSION['id'] !== "") {
     $userID = $_SESSION['id'];
 } else {
-    header("Location: /nstudio/login.php");
+    header('Location: ' . base_path('login.php'));
+    exit;
 }
 
 if ($_SERVER['REQUEST_METHOD'] == "POST") {
@@ -26,6 +28,11 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
         $contact_number = $_POST['contact_number'];
         $default = $_POST['default'];
 
+        if (!checkUserAddress($userID, $addressID)) {
+            echo "ERROR";
+            return;
+        }
+
         $sql = "UPDATE address_tbl SET fname = ?, lname = ?, email = ?, street_name = ?, postal_code = ?, city = ?, province = ?, contact_number = ? WHERE id = ?";
         $query = $conn->prepare($sql);
         $query->bind_param("ssssssssi", $fname, $lname, $email, $street_name, $pcode, $city, $province, $contact_number, $addressID);
@@ -41,8 +48,10 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
             $default = 0;
         }
 
-        $userAddressSql = "UPDATE user_address SET is_default = $default WHERE user_id = $userID AND address_id = $addressID";
-        $result = $conn->query($userAddressSql);
+        $userAddressSql = "UPDATE user_address SET is_default = ? WHERE user_id = ? AND address_id = ?";
+        $query = $conn->prepare($userAddressSql);
+        $query->bind_param('iii', $default, $userID, $addressID);
+        $result = $query->execute();
 
         if ($result) {
             echo "SUCCESS";

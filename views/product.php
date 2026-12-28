@@ -5,16 +5,17 @@ global $App;
 session_start();
 require_once '../includes/THE_INITIALIZER.php';
 
-if (isset($_GET['id']) && isset($_GET['colour'])) {
-    $product_id = $_GET['id'];
-    $colour_id = $_GET['colour'];
+$product_id = (int) ($_GET['id'] ?? 0);
+$colour_id = (int) ($_GET['colour'] ?? 0);
+$product_item_id = 0;
 
+if ($product_id > 0 && $colour_id > 0) {
     // needed for add_to_cart.php
     $_SESSION['product_id'] = $product_id;
 
-    $sql = "SELECT DISTINCT id FROM product_item WHERE product_id = $product_id AND colour_id = $colour_id";
-    $res = $App->db->select($sql);
-    $product_item_id = $res[0]['id'];
+    $sql = "SELECT DISTINCT id FROM product_item WHERE product_id = ? AND colour_id = ?";
+    $res = $App->db->select($sql, [$product_id, $colour_id]);
+    $product_item_id = $res[0]['id'] ?? 0;
 }
 
 ?>

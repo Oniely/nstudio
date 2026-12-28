@@ -56,10 +56,10 @@ $('#burger').on('click', () => {
     $('#main_navbar').toggleClass('border-transparent');
     $('#burger_menu').toggleClass('open');
     if ($('#burger_menu').hasClass('open')) {
-        $('#burger_image').attr('src', '/nstudio/img/x.svg');
+        $('#burger_image').attr('src', BASE_PATH + 'img/x.svg');
         $('#burger_image').css('height', '1.3rem');
     } else {
-        $('#burger_image').attr('src', '/nstudio/img/burger.svg');
+        $('#burger_image').attr('src', BASE_PATH + 'img/burger.svg');
         $('#burger_image').css('height', '1.8rem');
     }
 });

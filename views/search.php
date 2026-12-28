@@ -9,12 +9,12 @@ $type_id = 0;
 if (isset($_GET['key'])) {
     $key = $_GET['key'];
 } elseif (isset($_GET['type']) && isset($_GET['category'])) {
-    $type_id = $_GET['type'];
+    $type_id = (int) $_GET['type'];
     $category = $_GET['category'];
 
     $sqlQuery = "SELECT type_value FROM product_type WHERE id = ?";
     $data = $App->db->select($sqlQuery, [$type_id]);
-    $type_value = $data[0]['type_value'];
+    $type_value = $data[0]['type_value'] ?? '';
 }
 
 ?>
@@ -34,8 +34,8 @@ if (isset($_GET['key'])) {
         <?php if (!empty($type_value) || $App->db->countRowsWhere('product_tbl', 'keywords', 'LIKE', "%$key%", "str") > 0) : ?>
             <div class="container flex justify-start mt-4 mb-3">
                 <h3 class="text-2xl font-[600] font-['Lato'] capitalize">
-                    <?= @$key ?>
-                    <?= @$type_value ?>
+                    <?= e($key) ?>
+                    <?= e($type_value ?? '') ?>
                 </h3>
             </div>
         <?php endif; ?>

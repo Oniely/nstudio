@@ -22,8 +22,10 @@ session_start();
                 require_once "../includes/auth.php";
                 require_once "../includes/send_email.php";
 
-                if (isset($_POST['continue'])) {
-                    $email = $_POST['email'];
+                if (!smtp_configured()) {
+                    echo "<span class='err'>Password recovery by email is not available right now. Please try again later.</span>";
+                } elseif (isset($_POST['continue'])) {
+                    $email = trim($_POST['email'] ?? '');
 
                     if (checkEmail($email)) {
                         if (sendEmail($email)) {
@@ -35,7 +37,10 @@ session_start();
                             if ($query->affected_rows == 1) {
                                 unset($_SESSION['otp']);
                                 $_SESSION['from_enter_email'] = true;
+                                $_SESSION['recovery_email'] = $email;
+                                $_SESSION['otp_attempts'] = 0;
                                 header("Location: enter_code.php");
+                                exit;
                             } else {
                                 echo "<span class='err'>Something went wrong. Token.</span>";
                             }

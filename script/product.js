@@ -40,7 +40,7 @@ $(document).ready(() => {
                     $('.buyNowBtn').attr('disabled', false);
 
 
-                    if (res === "NOT LOGGED IN") return window.location.replace('/nstudio/login.php');
+                    if (res === "NOT LOGGED IN") return window.location.replace(BASE_PATH + 'login.php');
                     if (res === "OUT OF STOCK") return alert("Sorry, this product is out of stock.");
                     if (res === "FULL STOCK") return alert("You have already added the maximum amount of this product to your cart.");
 
@@ -75,7 +75,7 @@ $(document).ready(() => {
                 }, 5000);
                 return;
             }
-            window.location.replace(`/nstudio/views/checkout.php?item=${product_item_id}&colour=${colour_id}&size=${size_id}`)
+            window.location.replace(`${BASE_PATH}views/checkout.php?item=${product_item_id}&colour=${colour_id}&size=${size_id}`)
         }
         return true;
     });
@@ -171,14 +171,15 @@ $(document).ready(function () {
     const imageSlider = document.getElementById('imageSlider');
     const counter = document.getElementById('counter');
 
+    const imageCount = imageSlider.querySelectorAll('img').length;
     let currentImage = 1;
-    counter.textContent = `${currentImage}/3`;
+    counter.textContent = `${currentImage}/${imageCount}`;
 
     $(imageSlider).on('scroll', () => {
         const scrollLeft = imageSlider.scrollLeft;
         const imageWidth = imageSlider.clientWidth;
 
         currentImage = Math.ceil(scrollLeft / imageWidth) + 1;
-        counter.textContent = `${currentImage}/3`;
+        counter.textContent = `${currentImage}/${imageCount}`;
     });
 });

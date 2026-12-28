@@ -7,10 +7,7 @@ include './includes/THE_INITIALIZER.php';
 if (isset($_SESSION["id"]) && $_SESSION["id"] !== "") {
     $userID = $_SESSION["id"];
 
-    $sql = "SELECT * FROM site_user WHERE id = $userID";
-    $result = $conn->query($sql);
-
-    $row = $result->fetch_assoc();
+    $row = $App->store->getUser($userID);
     $profile_img = $row['image_path'];
 } else {
     $userID = "";

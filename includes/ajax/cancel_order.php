@@ -7,7 +7,7 @@ require "../connection.php";
 if (isset($_SESSION['id']) && $_SESSION['id'] !== "") {
     $userID = $_SESSION['id'];
 } else {
-    header("Location: /nstudio/login.php");
+    header('Location: ' . base_path('login.php'));
     exit();
 }
 
@@ -23,10 +23,10 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
                 shop_order_tbl
                 JOIN order_line_tbl ON order_line_tbl.order_id = shop_order_tbl.id
                 WHERE
-                shop_order_tbl.id = ? AND order_status="TO PAY"';
+                shop_order_tbl.id = ? AND shop_order_tbl.user_id = ? AND order_status = \'TO PAY\'';
 
         $query = $conn->prepare($sql);
-        $query->bind_param('i', $order_id);
+        $query->bind_param('ii', $order_id, $userID);
         $query->execute();
 
         $result = $query->get_result();

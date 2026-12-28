@@ -1,13 +1,17 @@
 <?php
 
+require_once __DIR__ . '/../includes/config.php';
+
 session_start();
 
-if (!isset($_SESSION['from_enter_email']) && $_SESSION['from_enter_email'] != true) {
+if (empty($_SESSION['from_enter_email'])) {
     header("Location: enter_email.php");
+    exit;
 }
 
-if (!isset($_SESSION['user_id']) && $_SESSION['user_id'] == "") {
-    header("Location: /nstudio/login.php");
+if (empty($_SESSION['user_id'])) {
+    header('Location: ' . base_path('login.php'));
+    exit;
 }
 
 ?>
@@ -42,7 +46,9 @@ if (!isset($_SESSION['user_id']) && $_SESSION['user_id'] == "") {
                         $query->execute();
 
                         if ($query->affected_rows > 0) {
-                            header("Location: /nstudio/login.php");
+                            unset($_SESSION['from_enter_email'], $_SESSION['recovery_email'], $_SESSION['user_id'], $_SESSION['otp_attempts']);
+                            header('Location: ' . base_path('login.php'));
+                            exit;
                         } else {
                             echo "<span class='err'>Something went wrong.</span>";
                         }

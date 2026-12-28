@@ -4,6 +4,7 @@ session_start();
 
 if (isset($_SESSION["id"]) && $_SESSION["id"] !== "") {
     header('location: login.php');
+    exit;
 }
 
 require_once "includes/redirect.php";

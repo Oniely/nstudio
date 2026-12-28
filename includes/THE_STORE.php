@@ -16,11 +16,6 @@ class EcommerceStore extends Auth
         $this->render = $render;
     }
 
-    public function blobToImage($blobData, $outputPath)
-    {
-        return blobToImageConverter($blobData, $outputPath);
-    }
-
     public function getUser($user_id)
     {
         $data = $this->db->selectWhere('site_user', 'id', '=', $user_id, 'int');
@@ -35,10 +30,7 @@ class EcommerceStore extends Auth
         }
 
         foreach ($products as $row) {
-            $img = $row['product_image1'];
-            $path = "/nstudio/img/product/prod" . $row['id'] . ".png";
-            $this->blobToImage($img, $path);
-            $img_path = "/nstudio/img/product/prod" . $row['id'] . ".png";
+            $img_path = product_image_url($row['product_image1']);
             if ($row['quantity'] > 0) {
                 $this->render->productCard($row, $img_path);
             }
@@ -48,15 +40,11 @@ class EcommerceStore extends Auth
     public function showCaseProducts()
     {
 
-        $dataSet = $this->db->getShowCaseProducts();
+        $dataSet = $this->db->getShowCaseProducts() ?? [];
         $imageData = [];
 
         foreach ($dataSet as $row) {
-            $img = $row['product_image1'];
-            $path = "/nstudio/img/product/prod" . $row['id'] . ".png";
-            $this->blobToImage($img, $path);
-
-            $img_path = "./img/product/prod" . $row['id'] . ".png";
+            $img_path = product_image_url($row['product_image1']);
 
             $imageData[] = [
                 'image' => $img_path,
@@ -76,7 +64,7 @@ class EcommerceStore extends Auth
 
     public function showCategoryLinks($category)
     {
-        $links = $this->db->getCategoryLinks($category);
+        $links = $this->db->getCategoryLinks($category) ?? [];
 
         foreach ($links as $link) {
             $this->render->categoryLinks($link);
@@ -98,10 +86,7 @@ class EcommerceStore extends Auth
         }
 
         foreach ($products as $row) {
-            $img = $row['product_image1'];
-            $path = "/nstudio/img/product/prod" . $row['product_item_id'] . ".png";
-            $this->blobToImage($img, $path);
-            $img_path = "/nstudio/img/product/prod" . $row['product_item_id'] . ".png";
+            $img_path = product_image_url($row['product_image1']);
             $this->render->cartProducts($row, $img_path);
         }
     }
@@ -138,7 +123,7 @@ class EcommerceStore extends Auth
 
     public function showCheckoutProducts($userID)
     {
-        $products = $this->db->getCheckoutProducts($userID);
+        $products = $this->db->getCheckoutProducts($userID) ?? [];
         $subtotal = 0;
         $product_items = [];
         foreach ($products as $row) {
@@ -167,7 +152,7 @@ class EcommerceStore extends Auth
     public function showUserAddresses($userID)
     {
         $sql = "SELECT * FROM user_address WHERE user_id = ?";
-        $address = $this->db->select($sql, [$userID]);
+        $address = $this->db->select($sql, [$userID]) ?? [];
         if (sizeof($address) === 0) {
             echo '<div class="h-[6rem] flex items-center">
                     <h1>No added address yet.</h1>
@@ -191,10 +176,10 @@ class EcommerceStore extends Auth
         )
         AND pi.id <> ?
         AND pi.product_id <> ?
-        GROUP BY pi.product_id, pt.product_id
+        AND pi.id IN (SELECT MIN(id) FROM product_item WHERE quantity > 0 GROUP BY product_id)
         ORDER BY RAND() LIMIT 4";
 
-        $suggestedProducts = $this->db->select($sql, [$product_id, $product_item_id, $product_id]);
+        $suggestedProducts = $this->db->select($sql, [$product_id, $product_item_id, $product_id]) ?? [];
 
         foreach ($suggestedProducts as $row) {
             $this->render->productSuggestions($row);

@@ -31,7 +31,7 @@ $(document).ready(() => {
 				},
 				success: (res) => {
 					if (res === "SUCCESS") {
-						window.location.replace("/nstudio/views/cart.php");
+						window.location.replace(BASE_PATH + "views/cart.php");
 					} else {
 						$("#popup-modal").hide();
 						console.error("Deletion failed:", res);
@@ -79,7 +79,7 @@ $(document).ready(() => {
 				let data = JSON.parse(res);
 				console.log(res);
 				if (res === "") {
-					window.location.reload("/nstudio/login.php");
+					window.location.reload(BASE_PATH + "login.php");
 					return;
 				}
 

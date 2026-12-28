@@ -10,19 +10,18 @@ require_once "../includes/connection.php";
 if (isset($_SESSION["id"]) && $_SESSION["id"] !== "") {
     $userID = $_SESSION["id"];
 
-    $sql = "SELECT * FROM site_user WHERE id = $userID";
-    $result = $conn->query($sql);
-
-    $row = $result->fetch_assoc();
+    $row = $App->store->getUser($userID);
     $profile_img = $row['image_path'];
 } else {
-    header('location: /nstudio/login.php');
+    header('Location: ' . base_path('login.php'));
     exit;
 }
 
 if ($address_id = $App->db->checkDefaultAddress($userID)) {
-    $sql = "SELECT * FROM address_tbl WHERE id = '$address_id'";
-    $result = $conn->query($sql);
+    $query = $conn->prepare("SELECT * FROM address_tbl WHERE id = ?");
+    $query->bind_param('i', $address_id);
+    $query->execute();
+    $result = $query->get_result();
 
     if ($result && $result->num_rows > 0) {
         $row = $result->fetch_assoc();
@@ -138,12 +137,12 @@ $provinceOptions = array(
     <!-- Main -->
     <main class="min-h-screen animate__animated fadeIn">
         <div class="container max-w-full min-h-screen py-[4rem] md:pt-[4rem] px-[3rem] md:px-[2rem] sm:px-[1rem] flex flex-row md:flex-col-reverse relative">
-            <form action="/nstudio/includes/payment.php" method="POST" class="w-full flex flex-col items-center p-3 pr-5 md:pr-1 md:p-1 md:mt-[2rem]">
+            <form action="<?= base_path('includes/payment.php') ?>" method="POST" class="w-full flex flex-col items-center p-3 pr-5 md:pr-1 md:p-1 md:mt-[2rem]">
                 <div class="flex flex-col w-full">
                     <div class="flex flex-col">
                         <h1 class="text-3xl font-medium">Contact</h1>
                         <div class="relative z-0 w-full mb-5 mt-5 group border rounded">
-                            <input value="<?= @$email ?>" name="email" type="email" class="block py-3 px-1 w-full text-sm text-[#101010] bg-transparent border-0 border-gray-300 appearance-none focus:outline-none focus:ring-0 focus:border-blue-600 peer" placeholder=" " require_onced />
+                            <input value="<?= e($email ?? '') ?>" name="email" type="email" class="block py-3 px-1 w-full text-sm text-[#101010] bg-transparent border-0 border-gray-300 appearance-none focus:outline-none focus:ring-0 focus:border-blue-600 peer" placeholder=" " require_onced />
                             <label class="peer-focus:font-medium absolute text-sm text-gray-500 bg-white duration-300 transform -translate-y-6 scale-75 top-3 left-1 -z-10 origin-[0] peer-focus:start-0 rtl:peer-focus:translate-x-1/4 rtl:peer-focus:left-auto peer-focus:text-blue-600 peer-placeholder-shown:scale-100 peer-placeholder-shown:translate-y-0 peer-focus:scale-75 peer-focus:-translate-y-6">Email address</label>
                         </div>
 
@@ -161,33 +160,33 @@ $provinceOptions = array(
 
                             <div class="flex flex-row gap-8">
                                 <div class="relative z-0 w-full mb-5 mt-3 group border rounded">
-                                    <input value="<?= @$fname ?>" name="fname" type="text" class="block py-3 px-1 w-full text-sm text-[#101010] bg-transparent border-0 border-gray-300 appearance-none focus:outline-none focus:ring-0 focus:border-blue-600 peer" placeholder=" " require_onced />
+                                    <input value="<?= e($fname ?? '') ?>" name="fname" type="text" class="block py-3 px-1 w-full text-sm text-[#101010] bg-transparent border-0 border-gray-300 appearance-none focus:outline-none focus:ring-0 focus:border-blue-600 peer" placeholder=" " require_onced />
                                     <label class="peer-focus:font-medium absolute text-sm text-gray-500 bg-white duration-300 transform -translate-y-6 scale-75 top-3 left-1 -z-10 origin-[0] peer-focus:start-0 rtl:peer-focus:translate-x-1/4 rtl:peer-focus:left-auto peer-focus:text-blue-600 peer-placeholder-shown:scale-100 peer-placeholder-shown:translate-y-0 peer-focus:scale-75 peer-focus:-translate-y-6">First Name</label>
                                 </div>
                                 <div class="relative z-0 w-full mb-5 mt-3 group border rounded">
-                                    <input value="<?= @$lname ?>" name="lname" type="text" class="block py-3 px-1 w-full text-sm text-[#101010] bg-transparent border-0 border-gray-300 appearance-none focus:outline-none focus:ring-0 focus:border-blue-600 peer" placeholder=" " require_onced />
+                                    <input value="<?= e($lname ?? '') ?>" name="lname" type="text" class="block py-3 px-1 w-full text-sm text-[#101010] bg-transparent border-0 border-gray-300 appearance-none focus:outline-none focus:ring-0 focus:border-blue-600 peer" placeholder=" " require_onced />
                                     <label class="peer-focus:font-medium absolute text-sm text-gray-500 bg-white duration-300 transform -translate-y-6 scale-75 top-3 left-1 -z-10 origin-[0] peer-focus:start-0 rtl:peer-focus:translate-x-1/4 rtl:peer-focus:left-auto peer-focus:text-blue-600 peer-placeholder-shown:scale-100 peer-placeholder-shown:translate-y-0 peer-focus:scale-75 peer-focus:-translate-y-6">Last Name</label>
                                 </div>
                             </div>
 
                             <div class="relative z-0 w-full mb-5 mt-3 group border rounded text-ellipsis">
-                                <input value="<?= @$street_name ?>" name="street_name" type="text" class="block py-3 px-1 w-full text-sm text-[#101010] bg-transparent border-0 border-gray-300 appearance-none focus:outline-none focus:ring-0 focus:border-blue-600 peer" placeholder=" " require_onced />
+                                <input value="<?= e($street_name ?? '') ?>" name="street_name" type="text" class="block py-3 px-1 w-full text-sm text-[#101010] bg-transparent border-0 border-gray-300 appearance-none focus:outline-none focus:ring-0 focus:border-blue-600 peer" placeholder=" " require_onced />
                                 <label class="peer-focus:font-medium absolute text-sm text-gray-500 bg-white duration-300 transform -translate-y-6 scale-75 top-3 left-1 -z-10 origin-[0] peer-focus:start-0 rtl:peer-focus:translate-x-1/4 rtl:peer-focus:left-auto peer-focus:text-blue-600 peer-placeholder-shown:scale-100 peer-placeholder-shown:translate-y-0 peer-focus:scale-75 peer-focus:-translate-y-6 whitespace-nowrap overflowx text-ellipsis">(Address/Street Name/Building/House Number, Subdivision/Village, Barangay, City)</label>
                             </div>
 
                             <div class="flex flex-row gap-8">
                                 <div class="relative z-0 w-full mb-5 mt-3 group border rounded">
-                                    <input value="<?= @$pcode ?>" name="pcode" type="text" class="block py-3 px-1 w-full text-sm text-[#101010] bg-transparent border-0 border-gray-300 appearance-none focus:outline-none focus:ring-0 focus:border-blue-600 peer" placeholder=" " require_onced />
+                                    <input value="<?= e($pcode ?? '') ?>" name="pcode" type="text" class="block py-3 px-1 w-full text-sm text-[#101010] bg-transparent border-0 border-gray-300 appearance-none focus:outline-none focus:ring-0 focus:border-blue-600 peer" placeholder=" " require_onced />
                                     <label class="peer-focus:font-medium absolute text-sm text-gray-500 bg-white duration-300 transform -translate-y-6 scale-75 top-3 left-1 -z-10 origin-[0] peer-focus:start-0 rtl:peer-focus:translate-x-1/4 rtl:peer-focus:left-auto peer-focus:text-blue-600 peer-placeholder-shown:scale-100 peer-placeholder-shown:translate-y-0 peer-focus:scale-75 peer-focus:-translate-y-6">Postal code</label>
                                 </div>
                                 <div class="relative z-0 w-full mb-5 mt-3 group border rounded">
-                                    <input value="<?= @$city ?>" name="city" type="text" class="block py-3 px-1 w-full text-sm text-[#101010] bg-transparent border-0 border-gray-300 appearance-none focus:outline-none focus:ring-0 focus:border-blue-600 peer" placeholder=" " require_onced />
+                                    <input value="<?= e($city ?? '') ?>" name="city" type="text" class="block py-3 px-1 w-full text-sm text-[#101010] bg-transparent border-0 border-gray-300 appearance-none focus:outline-none focus:ring-0 focus:border-blue-600 peer" placeholder=" " require_onced />
                                     <label class="peer-focus:font-medium absolute text-sm text-gray-500 bg-white duration-300 transform -translate-y-6 scale-75 top-3 left-1 -z-10 origin-[0] peer-focus:start-0 rtl:peer-focus:translate-x-1/4 rtl:peer-focus:left-auto peer-focus:text-blue-600 peer-placeholder-shown:scale-100 peer-placeholder-shown:translate-y-0 peer-focus:scale-75 peer-focus:-translate-y-6">City</label>
                                 </div>
                             </div>
 
                             <div class="relative z-0 w-full mb-5 mt-3 group border rounded">
-                                <select value="<?= @$province ?>" name="province" class="block py-3 px-1 w-full text-sm text-[#101010] bg-transparent border-0 border-gray-300 appearance-none focus:outline-none focus:ring-0 focus:border-blue-600 peer" require_onced>
+                                <select value="<?= e($province ?? '') ?>" name="province" class="block py-3 px-1 w-full text-sm text-[#101010] bg-transparent border-0 border-gray-300 appearance-none focus:outline-none focus:ring-0 focus:border-blue-600 peer" require_onced>
                                     <option value="" disabled hidden <?= @$province ? 'selected' : '' ?>>- Select your province -</option>
                                     <?php foreach ($provinceOptions as $pOption) : ?>
                                         <option value="<?php echo $pOption; ?>" <?= (isset($province) && $province == $pOption) ? 'selected' : '' ?>>
@@ -200,7 +199,7 @@ $provinceOptions = array(
                             </div>
 
                             <div class="relative z-0 w-full mb-5 mt-3 group border rounded">
-                                <input value="<?= @$contact_number ?>" name="contact_number" type="text" class="block py-3 px-1 w-full text-sm text-[#101010] bg-transparent border-0 border-gray-300 appearance-none focus:outline-none focus:ring-0 focus:border-blue-600 peer" placeholder=" " require_onced />
+                                <input value="<?= e($contact_number ?? '') ?>" name="contact_number" type="text" class="block py-3 px-1 w-full text-sm text-[#101010] bg-transparent border-0 border-gray-300 appearance-none focus:outline-none focus:ring-0 focus:border-blue-600 peer" placeholder=" " require_onced />
                                 <label class="peer-focus:font-medium absolute text-sm text-gray-500 bg-white duration-300 transform -translate-y-6 scale-75 top-3 left-1 -z-10 origin-[0] peer-focus:start-0 rtl:peer-focus:translate-x-1/4 rtl:peer-focus:left-auto peer-focus:text-blue-600 peer-placeholder-shown:scale-100 peer-placeholder-shown:translate-y-0 peer-focus:scale-75 peer-focus:-translate-y-6">Phone</label>
                             </div>
                             <div class="flex items-center ps-4 border border-gray-200 rounded text-[15px]">

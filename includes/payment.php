@@ -8,7 +8,7 @@ require "../includes/THE_FUNCTIONS.php";
 if (isset($_SESSION["id"]) && $_SESSION["id"] !== "") {
     $userID = $_SESSION["id"];
 } else {
-    header('location: /nstudio/login.php');
+    header('Location: ' . base_path('login.php'));
     exit;
 }
 
@@ -24,14 +24,17 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST["pay"])) {
     $country = $_POST['country'];
     $contact_number = $_POST['contact_number'];
     // GET PAYMENT METHOD
-    $payment_method = $_POST['payment_method'];
+    $payment_method = $_POST['payment_method'] ?? '';
+    if (!in_array($payment_method, ['CASH ON DELIVERY', 'GCASH', 'CREDIT CARD'], true)) {
+        $payment_method = 'CASH ON DELIVERY';
+    }
 
     // CHECK IF ADDRESS ALREADY EXISTS
     $sql = "SELECT * FROM address_tbl
             WHERE fname = ?
             AND lname = ?
             AND email = ?
-            AND street_name LIKE '%' || ? || '%'
+            AND street_name LIKE CONCAT('%', ?, '%')
             AND postal_code = ?
             AND city = ?
             AND province = ?
@@ -47,7 +50,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST["pay"])) {
 
     // IF RESULT IS NULL (non existent), INSERT NEW ADDRESS TO ADDRESS TBL
     if ($result && $result->num_rows < 1) {
-        $sql = "INSERT INTO address_tbl VALUES (DEFAULT, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+        $sql = "INSERT INTO address_tbl (fname, lname, email, street_name, postal_code, city, province, country, contact_number) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
         $query = $conn->prepare($sql);
         $query->bind_param("sssssssss", $fname, $lname, $email, $street_name, $pcode, $city, $province, $country, $contact_number);
         $query->execute();
@@ -81,19 +84,23 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST["pay"])) {
 
     // Assign variables
     $to_pay = "TO PAY";
-    $total = $_SESSION['total'];
-    $ordered_products = $_SESSION["product_items"];
+    $total = $_SESSION['total'] ?? 0;
+    $ordered_products = $_SESSION["product_items"] ?? [];
+    if (empty($ordered_products)) {
+        header('Location: ' . base_path('views/cart.php'));
+        exit();
+    }
     // Just Checking if quantity is greater is valid
     foreach ($ordered_products as $id => $product) {
         if (!$product['quantity'] > 0) {
             echo "<script>alert('Quantity is invalid must be 1 or more.')</script>";
-            header('location: ' . $_SERVER['HTTP_REFERER']);
+            header('Location: ' . base_path('views/cart.php'));
             exit();
         }
     }
 
     // INSERT ORDER TO SHOP ORDER TBL
-    $shopSql = "INSERT INTO shop_order_tbl VALUES (DEFAULT, ?, DEFAULT, DEFAULT, DEFAULT, ?, ?, ?, ?)";
+    $shopSql = "INSERT INTO shop_order_tbl (user_id, payment_method, address_id, order_total, order_status) VALUES (?, ?, ?, ?, ?)";
     $shopQuery = $conn->prepare($shopSql);
     $shopQuery->bind_param("isids", $userID, $payment_method, $addressID, $total, $to_pay);
     $shopQuery->execute();
@@ -103,7 +110,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST["pay"])) {
         $orderID = $conn->insert_id;
         // LOOP THROUGH EACH PRODUCT AND INSERT TO ORDER LINE TBL
         foreach ($ordered_products as $id => $product) {
-            $orderSql = "INSERT INTO order_line_tbl VALUES (DEFAULT, ?, ?, ?, ?)";
+            $orderSql = "INSERT INTO order_line_tbl (product_item_id, order_id, quantity, price) VALUES (?, ?, ?, ?)";
             $orderQuery = $conn->prepare($orderSql);
             $orderQuery->bind_param("iiid", $id, $orderID, $product['quantity'], $product['price']);
             $orderQuery->execute();
@@ -122,7 +129,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST["pay"])) {
         if (isset($_SESSION['BUYNOW']) && $_SESSION['BUYNOW'] == true) {
             unset($_SESSION["BUYNOW"]);
             unset($_SESSION["product_items"]);
-            header('location: /nstudio/views/dashboard/purchases.php');
+            header('Location: ' . base_path('views/dashboard/purchases.php'));
             exit();
         } else {
             // ELSE MEANING THE USER CAME FROM CART PAGE SO REMOVE ALL CART ITEMS THAT GOT CHECKOUT
@@ -132,13 +139,13 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST["pay"])) {
             $deleteCartQuery->execute();
 
             unset($_SESSION["product_items"]);
-            header('location: /nstudio/views/dashboard/purchases.php');
+            header('Location: ' . base_path('views/dashboard/purchases.php'));
             exit();
         }
     } else {
         echo "<script>alert('Failed to place the order to order line.')</script>";
     }
 } else {
-    header('location' . $_SERVER['HTTP_REFERER']);
+    header('Location: ' . base_path('views/cart.php'));
     exit();
 }

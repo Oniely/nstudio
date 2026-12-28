@@ -18,11 +18,6 @@ class ProductRenderer
         $this->db = $db;
     }
 
-    public function blobToImage($blobData, $outputPath)
-    {
-        return blobToImageConverter($blobData, $outputPath);
-    }
-
     public function showFallbackMessage($msg)
     {
 ?>
@@ -32,9 +27,20 @@ class ProductRenderer
         <?php
     }
 
+    public function productImages($row)
+    {
+        $images = [];
+        foreach ([1, 2, 3] as $n) {
+            if (!empty($row["product_image$n"])) {
+                $images[$n] = product_image_url($row["product_image$n"]);
+            }
+        }
+        return $images;
+    }
+
     public function showColorButtons($product_id, $type = 'card')
     {
-        $buttons = $this->db->getColorButtons($product_id);
+        $buttons = $this->db->getColorButtons($product_id) ?? [];
 
         foreach ($buttons as $row) {
             $this->colorButtons($row, $type);
@@ -43,7 +49,7 @@ class ProductRenderer
 
     public function colorButtons($row, $type = "card", $id = null)
     {
-        $product_link = "/nstudio/views/product.php?id=$row[product_id]&colour=$row[colour_id]";
+        $product_link = base_path("views/product.php?id=$row[product_id]&colour=$row[colour_id]");
 
         if ($type == 'card') {
         ?>
@@ -54,7 +60,7 @@ class ProductRenderer
                 $row['hex_code'] = '#E5E5E5';
             }
         ?>
-            <a href="<?= "/nstudio/views/product.php?id=$row[product_id]&colour=$row[colour_id]" ?>">
+            <a href="<?= base_path("views/product.php?id=$row[product_id]&colour=$row[colour_id]") ?>">
                 <div class="sm:w-6 sm:h-5 md:w-8 md:h-6 w-5 h-4 bg-[<?= $row['hex_code'] ?>] active:border-[3px] active:border-[#cecece] active:border-double hover:border-[2px] hover:border-double <?= $id != null && $row['colour_id'] == $id ? 'border-[3px] border-[#cecece] border-double' : '' ?>"></div>
             </a>
         <?php
@@ -64,7 +70,7 @@ class ProductRenderer
 
     public function productCard($row, $path)
     {
-        $product_link = "/nstudio/views/product.php?id=$row[product_id]&colour=$row[colour_id]";
+        $product_link = base_path("views/product.php?id=$row[product_id]&colour=$row[colour_id]");
         $product_new = $row['product_new'] == 1 ? self::NEWSTYLE : "";
         ?>
         <div class="max-w-full w-[265px] md:w-[calc(100%+1.2rem)] h-auto mb-[1.5rem] relative <?= $product_new ?>">
@@ -100,13 +106,13 @@ class ProductRenderer
                     </div>
                     <!-- prettier-ignore -->
                     <div class="flex justify-between items-center lg:w-[clamp(28rem,1.0000rem+56.2500vw,37rem)] w-[clamp(37rem,24.6923rem+19.2308vw,42rem)]">
-                        <a href="<?= "/nstudio/views/product.php?id=" . $images[1]['product_id'] . "&colour=" . $images[1]['colour_id'] ?>"><img src="<?= $images[1]['image'] ?>" class="lg:w-[clamp(9rem,0.0000rem+18.7500vw,12rem)] lg:h-[clamp(13rem,1.0000rem+25.0000vw,17rem)] w-[clamp(12rem,8.3077rem+5.7692vw,13.5rem)] h-[clamp(17rem,7.1538rem+15.3846vw,21rem)]  max-w-full object-cover object-top" alt="Showcase Image 1"></a>
-                        <a href="<?= "/nstudio/views/product.php?id=" . $images[2]['product_id'] . "&colour=" . $images[2]['colour_id'] ?>"><img src="<?= $images[2]['image'] ?>" class="lg:w-[clamp(9rem,0.0000rem+18.7500vw,12rem)] lg:h-[clamp(13rem,1.0000rem+25.0000vw,17rem)] w-[clamp(12rem,8.3077rem+5.7692vw,13.5rem)] h-[clamp(17rem,7.1538rem+15.3846vw,21rem)]  max-w-full object-cover object-top" alt="Showcase Image 2"></a>
-                        <a href="<?= "/nstudio/views/product.php?id=" . $images[3]['product_id'] . "&colour=" . $images[3]['colour_id'] ?>"><img src="<?= $images[3]['image'] ?>" class="lg:w-[clamp(9rem,0.0000rem+18.7500vw,12rem)] lg:h-[clamp(13rem,1.0000rem+25.0000vw,17rem)] w-[clamp(12rem,8.3077rem+5.7692vw,13.5rem)] h-[clamp(17rem,7.1538rem+15.3846vw,21rem)] max-w-full object-cover object-top" alt="Showcase Image 3"></a>
+                        <a href="<?= base_path("views/product.php?id=") . $images[1]['product_id'] . "&colour=" . $images[1]['colour_id'] ?>"><img src="<?= $images[1]['image'] ?>" class="lg:w-[clamp(9rem,0.0000rem+18.7500vw,12rem)] lg:h-[clamp(13rem,1.0000rem+25.0000vw,17rem)] w-[clamp(12rem,8.3077rem+5.7692vw,13.5rem)] h-[clamp(17rem,7.1538rem+15.3846vw,21rem)]  max-w-full object-cover object-top" alt="Showcase Image 1"></a>
+                        <a href="<?= base_path("views/product.php?id=") . $images[2]['product_id'] . "&colour=" . $images[2]['colour_id'] ?>"><img src="<?= $images[2]['image'] ?>" class="lg:w-[clamp(9rem,0.0000rem+18.7500vw,12rem)] lg:h-[clamp(13rem,1.0000rem+25.0000vw,17rem)] w-[clamp(12rem,8.3077rem+5.7692vw,13.5rem)] h-[clamp(17rem,7.1538rem+15.3846vw,21rem)]  max-w-full object-cover object-top" alt="Showcase Image 2"></a>
+                        <a href="<?= base_path("views/product.php?id=") . $images[3]['product_id'] . "&colour=" . $images[3]['colour_id'] ?>"><img src="<?= $images[3]['image'] ?>" class="lg:w-[clamp(9rem,0.0000rem+18.7500vw,12rem)] lg:h-[clamp(13rem,1.0000rem+25.0000vw,17rem)] w-[clamp(12rem,8.3077rem+5.7692vw,13.5rem)] h-[clamp(17rem,7.1538rem+15.3846vw,21rem)] max-w-full object-cover object-top" alt="Showcase Image 3"></a>
                     </div>
                 </div>
                 <div class="lg:w-[clamp(32rem,23rem+18.75vw,35rem)] lg:h-[clamp(26.5rem,_59.375vw_+_-2rem,36rem)] w-[35rem] h-[clamp(36rem,21.2308rem+23.0769vw,42rem)]">
-                    <a href="<?= "/nstudio/views/product.php?id=" . $images[0]['product_id'] . "&colour=" . $images[0]['colour_id'] ?>"><img src="<?= $images[0]['image'] ?>" class="w-full h-full object-cover object-top" alt="Big Hero" /></a>
+                    <a href="<?= base_path("views/product.php?id=") . $images[0]['product_id'] . "&colour=" . $images[0]['colour_id'] ?>"><img src="<?= $images[0]['image'] ?>" class="w-full h-full object-cover object-top" alt="Big Hero" /></a>
                 </div>
             </div>
 
@@ -115,12 +121,12 @@ class ProductRenderer
                     <img class="w-full h-full object-cover xs:object-contain" src="./img/big_new_title.png" alt="">
                 </div>
                 <div class="xs:w-full w-[clamp(26rem,43.902vw+13.927rem,35rem)]">
-                    <a href="<?= "/nstudio/views/product.php?id=" . $images[0]['product_id'] . "&colour=" . $images[0]['colour_id'] ?>"><img class="w-full h-full object-cover object-top" src="<?= $images[0]['image'] ?>" alt="big_hero"></a>
+                    <a href="<?= base_path("views/product.php?id=") . $images[0]['product_id'] . "&colour=" . $images[0]['colour_id'] ?>"><img class="w-full h-full object-cover object-top" src="<?= $images[0]['image'] ?>" alt="big_hero"></a>
                 </div>
                 <div class="flex justify-between items-center xs:gap-1 xs:w-full xs:h-fit w-[clamp(26rem,43.902vw+13.927rem,35rem)] h-[clamp(14rem,19.512vw+8.634rem,18rem)]">
-                    <a href="<?= "/nstudio/views/product.php?id=" . $images[1]['product_id'] . "&colour=" . $images[1]['colour_id'] ?>"><img src="<?= $images[1]['image'] ?>" class="xs:flex-1 xs:basis-0 xs:w-auto xs:h-[clamp(9.5rem,60vw+-2.5rem,14rem)] w-[clamp(8.4rem,12.683vw+4.912rem,11rem)] h-full object-cover" alt="Showcase Image1"></a>
-                    <a href="<?= "/nstudio/views/product.php?id=" . $images[2]['product_id'] . "&colour=" . $images[2]['colour_id'] ?>"><img src="<?= $images[2]['image'] ?>" class="xs:flex-1 xs:basis-0 xs:w-auto xs:h-[clamp(9.5rem,60vw+-2.5rem,14rem)] w-[clamp(8.4rem,12.683vw+4.912rem,11rem)] h-full object-cover" alt="Showcase Image2"></a>
-                    <a href="<?= "/nstudio/views/product.php?id=" . $images[3]['product_id'] . "&colour=" . $images[3]['colour_id'] ?>"><img src="<?= $images[3]['image'] ?>" class="xs:flex-1 xs:basis-0 xs:w-auto xs:h-[clamp(9.5rem,60vw+-2.5rem,14rem)] w-[clamp(8.4rem,12.683vw+4.912rem,11rem)] h-full object-cover" alt="Showcase Image3"></a>
+                    <a href="<?= base_path("views/product.php?id=") . $images[1]['product_id'] . "&colour=" . $images[1]['colour_id'] ?>"><img src="<?= $images[1]['image'] ?>" class="xs:flex-1 xs:basis-0 xs:w-auto xs:h-[clamp(9.5rem,60vw+-2.5rem,14rem)] w-[clamp(8.4rem,12.683vw+4.912rem,11rem)] h-full object-cover" alt="Showcase Image1"></a>
+                    <a href="<?= base_path("views/product.php?id=") . $images[2]['product_id'] . "&colour=" . $images[2]['colour_id'] ?>"><img src="<?= $images[2]['image'] ?>" class="xs:flex-1 xs:basis-0 xs:w-auto xs:h-[clamp(9.5rem,60vw+-2.5rem,14rem)] w-[clamp(8.4rem,12.683vw+4.912rem,11rem)] h-full object-cover" alt="Showcase Image2"></a>
+                    <a href="<?= base_path("views/product.php?id=") . $images[3]['product_id'] . "&colour=" . $images[3]['colour_id'] ?>"><img src="<?= $images[3]['image'] ?>" class="xs:flex-1 xs:basis-0 xs:w-auto xs:h-[clamp(9.5rem,60vw+-2.5rem,14rem)] w-[clamp(8.4rem,12.683vw+4.912rem,11rem)] h-full object-cover" alt="Showcase Image3"></a>
                 </div>
             </div>
         </div>
@@ -130,7 +136,7 @@ class ProductRenderer
     public function categoryLinks($row)
     {
     ?>
-        <a class="capitalize text-black" href="<?= "/nstudio/views/search.php?type=$row[id]&category=$row[category]" ?>">
+        <a class="capitalize text-black" href="<?= base_path("views/search.php?type=$row[id]&category=$row[category]") ?>">
             <?= $row['type_value'] ?>
         </a>
         <?php
@@ -143,7 +149,7 @@ class ProductRenderer
             <div data-item-id="<?= $row['id'] ?>" class="cartProduct flex justify-between items-start w-full min-w-[50vw] md:min-w-[min(100%,30rem)] border-b py-3 font-['Lato'] pr-2">
                 <div class="flex justify-between items-start gap-5 w-[min(100%,20rem)]">
                     <div class="w-32 h-40 shrink-0">
-                        <a href="<?= "/nstudio/views/product.php?id=$row[product_id]&colour=$row[colour_id]" ?>" alt="product">
+                        <a href="<?= base_path("views/product.php?id=$row[product_id]&colour=$row[colour_id]") ?>" alt="product">
                             <img class="max-w-full h-full object-cover aspect-square object-top" src="<?= $img_path ?>" alt="product">
                         </a>
                     </div>
@@ -196,46 +202,27 @@ class ProductRenderer
             return;
         }
 
-        $rootPath = $_SERVER['DOCUMENT_ROOT'];
-        $outputPathsArray = [
-            "/nstudio/img/product/{$row['id']}_image1.png",
-            "/nstudio/img/product/{$row['id']}_image2.png",
-            "/nstudio/img/product/{$row['id']}_image3.png"
-        ];
-
-        $blobDataArray = [
-            $row['product_image1'],
-            $row['product_image2'],
-            $row['product_image3']
-        ];
-        for ($i = 0; $i < count($blobDataArray); $i++) {
-            $this->blobToImage($blobDataArray[$i], $outputPathsArray[$i]);
-        }
-
+        $images = $this->productImages($row);
         ?>
         <div class="parent-container container min-h-screen pt-[5rem] pb-[1rem] relative md:hidden">
             <div class="flex items-center font-semibold px-[4rem] lgt:px-[2rem]">
-                <a class="after:content-['_/'] after:mx-2" href="../index.php">HOME</a>
-                <a class="after:content-['_/'] after:mx-2" href="<?= "../$row[product_category].php" ?>"><?= $row['product_category'] ?></a>
+                <a class="after:content-['_/'] after:mx-2" href="<?= base_path() ?>">HOME</a>
+                <a class="after:content-['_/'] after:mx-2" href="<?= base_path(strtolower($row['product_category']) . '.php') ?>"><?= $row['product_category'] ?></a>
                 <a href="#">VIEW PRODUCT</a>
             </div>
 
             <div class="flex items-start pt-[1rem] px-[4rem] lgt:px-[2rem] relative">
                 <div id="leftContainer" class="overflowYelement w-[9rem] lgt:hidden flex flex-col sticky top-12 h-[37rem] overflow-y-auto gap-2">
-                    <a href="#rimg1">
-                        <img fetchpriority="high" class="max-w-full h-[13rem] object-cover cursor-pointer hover:opacity-90 hoverProduct" id="limg1" src="<?= "/nstudio/img/product/{$row['id']}_image1.png" ?>" alt=" img1" draggable="false" />
-                    </a>
-                    <a href="#rimg2">
-                        <img fetchpriority="high" class="max-w-full h-[13rem] object-cover cursor-pointer hover:opacity-90 hoverProduct" id="limg2" src="<?= "/nstudio/img/product/{$row['id']}_image2.png" ?>" alt=" img2" draggable="false" />
-                    </a>
-                    <a href="#rimg3">
-                        <img fetchpriority="high" class="max-w-full h-[13rem] object-cover cursor-pointer hover:opacity-90 hoverProduct" id="limg3" src="<?= "/nstudio/img/product/{$row['id']}_image3.png" ?>" alt=" img3" draggable="false" />
-                    </a>
+                    <?php foreach ($images as $n => $src) : ?>
+                        <a href="#rimg<?= $n ?>">
+                            <img fetchpriority="high" class="max-w-full h-[13rem] object-cover cursor-pointer hover:opacity-90 hoverProduct" id="limg<?= $n ?>" src="<?= $src ?>" alt=" img<?= $n ?>" draggable="false" />
+                        </a>
+                    <?php endforeach; ?>
                 </div>
                 <div id="rightContainer" class="flex flex-col ml-[4rem] lgt:ml-0 gap-2">
-                    <img fetchpriority="low" class="max-w-full h-[40rem] lgt:h-[45rem] object-cover cursor-auto" id="rimg1" src="<?= "/nstudio/img/product/{$row['id']}_image1.png" ?>" alt="img1" draggable="false" />
-                    <img fetchpriority="low" class="max-w-full h-[40rem] lgt:h-[45rem] object-cover cursor-auto" id="rimg2" src="<?= "/nstudio/img/product/{$row['id']}_image2.png" ?>" draggable="false" />
-                    <img fetchpriority="low" class="max-w-full h-[40rem] lgt:h-[45rem] object-cover cursor-auto" id="rimg3" src="<?= "/nstudio/img/product/{$row['id']}_image3.png" ?>" alt="img3" draggable="false" />
+                    <?php foreach ($images as $n => $src) : ?>
+                        <img fetchpriority="low" class="max-w-full h-[40rem] lgt:h-[45rem] object-cover cursor-auto" id="rimg<?= $n ?>" src="<?= $src ?>" alt="img<?= $n ?>" draggable="false" />
+                    <?php endforeach; ?>
                 </div>
                 <form id="productForm" class="productForm flex flex-col justify-start gap-6 sticky top-12 ml-[4rem] lgt:ml-[2rem] w-[26rem]">
                     <div class="flex flex-col text-xl">
@@ -338,7 +325,7 @@ class ProductRenderer
 
     public function showProductColorButtons($product_id, $colour_id)
     {
-        $colorButtons = $this->db->getProductAvailableColor($product_id);
+        $colorButtons = $this->db->getProductAvailableColor($product_id) ?? [];
 
         foreach ($colorButtons as $button) {
             $this->colorButtons($button, 'view', $colour_id);
@@ -347,8 +334,8 @@ class ProductRenderer
 
     public function showProductSizeButtons($product_id, $colour_id)
     {
-        $sizes = $this->db->getAllSizes();
-        $productSizes = $this->db->getProductAvailableSize($product_id, $colour_id);
+        $sizes = $this->db->getAllSizes() ?? [];
+        $productSizes = $this->db->getProductAvailableSize($product_id, $colour_id) ?? [];
         $availableSize = [];
 
         foreach ($productSizes as $size) {
@@ -381,27 +368,24 @@ class ProductRenderer
 
     public function mobileViewProduct($row)
     {
+        $images = $this->productImages($row);
     ?>
         <div class="parent-container container min-h-screen pt-[4rem] pb-[1rem] relative md:block hidden">
             <div class="flex items-center text-sm font-medium px-[4rem] md:px-[2rem] sm:px-[1rem]">
                 <a class="after:content-['_/'] after:mx-2" href="#">HOME</a>
-                <a class="after:content-['_/'] after:mx-2" href="<?= "../$row[product_category].php" ?>"><?= $row['product_category'] ?></a>
+                <a class="after:content-['_/'] after:mx-2" href="<?= base_path(strtolower($row['product_category']) . '.php') ?>"><?= $row['product_category'] ?></a>
                 <a href="#">VIEW PRODUCT</a>
             </div>
 
             <form id="productForm" class="productForm flex flex-col w-full justify-start gap-6 sticky top-4 py-[2rem]">
                 <div class="flex items-start px-[4rem] md:px-[0]">
                     <div id="imageSlider" class="flex w-full overflow-auto snap-x snap-mandatory">
-                        <span id="counter" class="absolute top-[3rem] md:top-[2.5rem] left-[1rem] md:left-[0.5rem] px-2 bg-gray-600 rounded-xl text-white md:text-sm xs:text-xs">1/3</span>
-                        <div class="w-full shrink-0 snap-start snap-always">
-                            <img fetchpriority="high" id="image1" class="img1 max-w-full w-full h-full object-cover object-top" src="<?= "/nstudio/img/product/{$row['id']}_image1.png" ?>" alt="image1" />
-                        </div>
-                        <div class="w-full shrink-0 snap-start snap-always">
-                            <img fetchpriority="low" id="image2" class="img2 max-w-full w-full h-full object-cover object-top" src="<?= "/nstudio/img/product/{$row['id']}_image2.png" ?>" alt="image2" />
-                        </div>
-                        <div class="w-full shrink-0 snap-start snap-always">
-                            <img fetchpriority="low" id="image3" class="img3 max-w-full w-full h-full object-cover object-top" src="<?= "/nstudio/img/product/{$row['id']}_image3.png" ?>" alt="image3" />
-                        </div>
+                        <span id="counter" class="absolute top-[3rem] md:top-[2.5rem] left-[1rem] md:left-[0.5rem] px-2 bg-gray-600 rounded-xl text-white md:text-sm xs:text-xs">1/<?= count($images) ?></span>
+                        <?php foreach ($images as $n => $src) : ?>
+                            <div class="w-full shrink-0 snap-start snap-always">
+                                <img fetchpriority="<?= $n === 1 ? 'high' : 'low' ?>" id="image<?= $n ?>" class="img<?= $n ?> max-w-full w-full h-full object-cover object-top" src="<?= $src ?>" alt="image<?= $n ?>" />
+                            </div>
+                        <?php endforeach; ?>
                     </div>
                 </div>
                 <div class="flex flex-col text-3xl sm:text-xl px-[1rem]">
@@ -795,14 +779,12 @@ class ProductRenderer
 
     public function renderCheckoutProducts($row)
     {
-        $blob = $row['product_image1'];
-        $path = "/nstudio/img/product/$row[id]_image1.png";
-        $this->blobToImage($blob, $path);
+        $path = product_image_url($row['product_image1']);
     ?>
         <div class="flex justify-between items-start w-full min-w-[40vw] md:min-w-[min(100%,30rem)] border-b py-3 pr-2">
             <div class="flex justify-between items-start gap-5 w-[min(100%,30rem)]">
                 <div class="w-28 h-40 shrink-0 relative">
-                    <a href="<?= "/nstudio/views/product.php?id=$row[product_id]&colour=$row[colour_id]" ?>">
+                    <a href="<?= base_path("views/product.php?id=$row[product_id]&colour=$row[colour_id]") ?>">
                         <img class="max-w-full h-full object-cover aspect-square object-top" src="<?= $path ?>" alt="product">
                     </a>
                     <span class="absolute -top-1 -right-1 w-5 bg-red-300 text-center text-sm rounded-full"><?= $row['cart_quantity'] ?></span>
@@ -822,9 +804,7 @@ class ProductRenderer
 
     public function renderBuyNowProduct($row)
     {
-        $blob = $row['product_image1'];
-        $path = "/nstudio/img/product/$row[id]_image1.png";
-        $this->blobToImage($blob, $path);
+        $path = product_image_url($row['product_image1']);
 
         $product_items = [];
         $product_items[$row['product_item_id']] = ["quantity" => 1, "price" => $row['price']];
@@ -836,7 +816,7 @@ class ProductRenderer
         <div class="flex justify-between items-start w-full min-w-[40vw] md:min-w-[min(100%,30rem)] border-b py-3 pr-2">
             <div class="flex justify-between items-start gap-5 w-[min(100%,30rem)]">
                 <div class="w-28 h-40 shrink-0 relative">
-                    <a href="<?= "/nstudio/views/product.php?id=$row[product_id]&colour=$row[colour_id]" ?>">
+                    <a href="<?= base_path("views/product.php?id=$row[product_id]&colour=$row[colour_id]") ?>">
                         <img class="max-w-full h-full object-cover aspect-square object-top" src="<?= $path ?>" alt="product">
                     </a>
                     <span class="absolute -top-1 -right-1 w-5 bg-red-300 text-center text-sm rounded-full">1</span>
@@ -867,17 +847,17 @@ class ProductRenderer
             <div class="font-semibold flex justify-between">
                 <h1 class="is_default"><?= $row['is_default'] == 1 ? 'Default' : "" ?></h1>
                 <button class="deleteBtn p-1 active:scale-90" data-address-id="<?= $address['id'] ?>">
-                    <img class="w-4 h-4 object-cover pointer-events-none" src="/nstudio/img/x.svg" alt="x">
+                    <img class="w-4 h-4 object-cover pointer-events-none" src="<?= base_path('img/x.svg') ?>" alt="x">
                 </button>
             </div>
             <div class="font-medium leading-[1.2rem]">
-                <p class="fullname overflow-hidden text-ellipsis whitespace-nowrap"><?= $address['fname'] . " " . $address['lname'] ?></p>
-                <p class="email overflow-hidden text-ellipsis whitespace-nowrap"><?= $address['email'] ?></p>
-                <p class="street_name overflow-hidden text-ellipsis whitespace-nowrap"><?= $address['street_name'] ?></p>
-                <p class="city overflow-hidden text-ellipsis whitespace-nowrap"><?= $address['city'] . ", " .  $address['province'] ?></p>
-                <p class="pcode overflow-hidden text-ellipsis whitespace-nowrap"><?= $address['postal_code'] ?></p>
-                <p class="country overflow-hidden text-ellipsis whitespace-nowrap"><?= $address['country'] ?></p>
-                <p class="contact_number overflow-hidden text-ellipsis whitespace-nowrap"><?= $address['contact_number'] ?></p>
+                <p class="fullname overflow-hidden text-ellipsis whitespace-nowrap"><?= e($address['fname'] . " " . $address['lname']) ?></p>
+                <p class="email overflow-hidden text-ellipsis whitespace-nowrap"><?= e($address['email']) ?></p>
+                <p class="street_name overflow-hidden text-ellipsis whitespace-nowrap"><?= e($address['street_name']) ?></p>
+                <p class="city overflow-hidden text-ellipsis whitespace-nowrap"><?= e($address['city'] . ", " .  $address['province']) ?></p>
+                <p class="pcode overflow-hidden text-ellipsis whitespace-nowrap"><?= e($address['postal_code']) ?></p>
+                <p class="country overflow-hidden text-ellipsis whitespace-nowrap"><?= e($address['country']) ?></p>
+                <p class="contact_number overflow-hidden text-ellipsis whitespace-nowrap"><?= e($address['contact_number']) ?></p>
             </div>
             <div class="flex justify-center items-center border border-[#505050] transition-colors delay-75 ease-in-out">
                 <button class="editBtn w-full h-full py-1 font-medium hover:text-white hover:bg-[#101010] active:bg-[#202020]" data-address-id="<?= $address['id'] ?>">Edit</button>
@@ -887,9 +867,7 @@ class ProductRenderer
     }
 
     public function productSuggestions($row) {
-        $blob = $row['product_image1'];
-        $path = "/nstudio/img/product/$row[id]_image1.png";
-        $this->blobToImage($blob, $path);
+        $path = product_image_url($row['product_image1']);
 
         if ($row['quantity'] > 0) {
             $this->productCard($row, $path);

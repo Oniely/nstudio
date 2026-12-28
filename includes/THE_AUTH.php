@@ -29,18 +29,17 @@ class Auth
 
     public function loginAuth($userNameEmail, $password)
     {
-        if (filter_var($userNameEmail, FILTER_VALIDATE_EMAIL)) {
-            $sqlQuery = "SELECT * FROM site_user WHERE email = BINARY ?";
-        } else {
-            $sqlQuery = "SELECT * FROM site_user WHERE username = BINARY ?";
-        }
+        $column = filter_var($userNameEmail, FILTER_VALIDATE_EMAIL) ? 'email' : 'username';
+        $sqlQuery = "SELECT * FROM site_user WHERE $column = ?";
 
         $result = $this->db->select($sqlQuery, [$userNameEmail]);
 
-        if ($result && sizeof($result) > 0) {
+        if (is_array($result) && sizeof($result) > 0) {
             $row = $result[0];
 
-            if (password_verify($password, $row["password"])) {
+            // Login stays case-sensitive like the old BINARY comparison.
+            if ($row[$column] === $userNameEmail && password_verify($password, $row["password"])) {
+                session_regenerate_id(true);
                 $_SESSION['id'] = $row['id'];
                 return true;
             } else {
@@ -65,7 +64,7 @@ class Auth
 
         $hashedPass = $this->hash_password($password);
 
-        $sqlQuery = "INSERT INTO site_user VALUES (DEFAULT, ?, ?, ?, ?, ?, ?, DEFAULT, DEFAULT)";
+        $sqlQuery = "INSERT INTO site_user (fname, lname, contact_number, username, email, password) VALUES (?, ?, ?, ?, ?, ?)";
         $queryStatus = $this->db->insert($sqlQuery, [$fname, $lname, $contact, $username, $email, $hashedPass]);
 
         if ($queryStatus) {
@@ -141,29 +140,25 @@ class Auth
 
     public function getImageFromInput($inputName)
     {
-        if (isset($_FILES[$inputName]) && $_FILES[$inputName]['size'] > 0) {
-            if ($_FILES[$inputName]['error'] === UPLOAD_ERR_OK) {
-                $allowedExtensions = ['jpg', 'jpeg', 'png', 'gif'];
-                $fileExtension = pathinfo($_FILES[$inputName]['name'], PATHINFO_EXTENSION);
-
-                if (in_array(strtolower($fileExtension), $allowedExtensions)) {
-                    $file_name = $_FILES[$inputName]['name'];
-                    $file_temp = $_FILES[$inputName]['tmp_name'];
-                    $destination = '/nstudio/img/profile/' . $file_name;
-
-                    if (move_uploaded_file($file_temp, "../../img/profile/" . $file_name)) {
-                        return $destination;
-                    } else {
-                        return false;
-                    }
-                } else {
-                    return false;
-                }
-            } else {
-                return false;
-            }
-        } else {
+        if (!isset($_FILES[$inputName]) || $_FILES[$inputName]['size'] <= 0 || $_FILES[$inputName]['error'] !== UPLOAD_ERR_OK) {
             return false;
         }
+
+        $allowedTypes = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/gif' => 'gif', 'image/webp' => 'webp'];
+        $file_temp = $_FILES[$inputName]['tmp_name'];
+        $mimeType = (new finfo(FILEINFO_MIME_TYPE))->file($file_temp);
+
+        if ($_FILES[$inputName]['size'] > 2 * 1024 * 1024 || !isset($allowedTypes[$mimeType]) || @getimagesize($file_temp) === false) {
+            return false;
+        }
+
+        $file_name = bin2hex(random_bytes(16)) . '.' . $allowedTypes[$mimeType];
+        $destination = 'img/profile/' . $file_name;
+
+        if (move_uploaded_file($file_temp, __DIR__ . '/../img/profile/' . $file_name)) {
+            return $destination;
+        }
+
+        return false;
     }
 }

@@ -6,11 +6,6 @@
 
 require_once "THE_FUNCTIONS.php";
 
-function blobToImage($blob, $path)
-{
-    blobToImageConverter($blob, $path);
-}
-
 function getProductColourAndSize($product_item_id)
 {
     require 'connection.php';
@@ -103,7 +98,7 @@ function orderCount($userID, $orderStatus, $orderStatus2 = "")
             return false;
         }
     } else {
-        $sql = "SELECT COUNT(*) as count FROM shop_order_tbl WHERE user_id = ? AND order_status = ? || order_status = ?";
+        $sql = "SELECT COUNT(*) as count FROM shop_order_tbl WHERE user_id = ? AND (order_status = ? OR order_status = ?)";
         $query = $conn->prepare($sql);
         $query->bind_param('iss', $userID, $orderStatus, $orderStatus2);
         $query->execute();
@@ -122,7 +117,8 @@ function showToPayOrder($userID)
 {
     require 'connection.php';
 
-    $sql = 'SELECT
+    // First line of each order stands in for the order on the card.
+    $sql = "SELECT
             shop_order_tbl.*,
             order_line_tbl.*,
             product_item.product_image1
@@ -132,9 +128,9 @@ function showToPayOrder($userID)
             JOIN product_item ON order_line_tbl.product_item_id = product_item.id
             WHERE
             shop_order_tbl.user_id = ?
-            AND shop_order_tbl.order_status = "TO PAY"
-            GROUP BY
-            shop_order_tbl.id';
+            AND shop_order_tbl.order_status = 'TO PAY'
+            AND order_line_tbl.id = (SELECT MIN(id) FROM order_line_tbl WHERE order_id = shop_order_tbl.id)
+            ORDER BY shop_order_tbl.order_date DESC";
 
     $query = $conn->prepare($sql);
     $query->bind_param('i', $userID);
@@ -144,10 +140,7 @@ function showToPayOrder($userID)
 
     if ($result && $result->num_rows > 0) {
         while ($row = $result->fetch_assoc()) :
-            $img = $row['product_image1'];
-            $path = "/nstudio/img/product/prod" . $row['product_item_id'] . ".png";
-            blobToImage($img, $path);
-            $product_img = "/nstudio/img/product/prod" . $row['product_item_id'] . ".png";
+            $product_img = product_image_url($row['product_image1']);
 
             $orderItemCount = getOrderItemCount($row['order_id']);
 
@@ -168,7 +161,7 @@ function showToPayOrder($userID)
                 <!-- Top -->
                 <div class="hidden md:flex justify-end sm:justify-between">
                     <div class="hidden gap-2 sm:flex">
-                        <img class="w-5 h-5 object-contain" src="<?= "/nstudio/img/$row[order_status].svg" ?>" alt="delivered">
+                        <img class="w-5 h-5 object-contain" src="<?= base_path("img/$row[order_status].svg") ?>" alt="delivered">
                         <h1 class="font-semibold uppercase text-sm text-[#095d40]"><?= $row['order_status'] ?></h1>
                     </div>
                     <h1 class="text-sm sm:block hidden self-end">
@@ -177,7 +170,7 @@ function showToPayOrder($userID)
                 </div>
                 <div class="w-full flex items-center gap-2">
                     <div class="h-48 sm:h-44 xs:h-40 shrink-0">
-                        <a href="<?= "/nstudio/views/product.php?id={$product_id}&colour={$colour_id}" ?>">
+                        <a href="<?= base_path("views/product.php?id={$product_id}&colour={$colour_id}") ?>">
                             <img class="max-w-full h-full object-cover" src="<?= $product_img ?>" alt="Product Photo">
                         </a>
                     </div>
@@ -197,7 +190,7 @@ function showToPayOrder($userID)
                         </div>
                         <div class="flex justify-between sm:justify-end items-end">
                             <div class="flex gap-1 sm:hidden">
-                                <img class="w-5 h-5 object-contain" src="<?= "/nstudio/img/$row[order_status].svg" ?>" alt="">
+                                <img class="w-5 h-5 object-contain" src="<?= base_path("img/$row[order_status].svg") ?>" alt="">
                                 <h1 class="font-semibold uppercase text-sm text-[#095d40]"><?= $row['order_status'] ?></h1>
                             </div>
                             <p class="text-lg sm:text-base">TOTAL : <span class="font-semibold before:content-['₱'] before:mr-[1px]"><?= $row['order_total'] ?></span></p>
@@ -230,7 +223,8 @@ function showToShipOrders($userID)
 {
     require 'connection.php';
 
-    $sql = 'SELECT
+    // First line of each order stands in for the order on the card.
+    $sql = "SELECT
             shop_order_tbl.*,
             order_line_tbl.*,
             product_item.product_image1
@@ -240,9 +234,9 @@ function showToShipOrders($userID)
             JOIN product_item ON order_line_tbl.product_item_id = product_item.id
             WHERE
             shop_order_tbl.user_id = ?
-            AND shop_order_tbl.order_status = "TO SHIP" || shop_order_tbl.order_status = "SHIPPED"
-            GROUP BY
-            shop_order_tbl.id';
+            AND shop_order_tbl.order_status IN ('TO SHIP', 'SHIPPED')
+            AND order_line_tbl.id = (SELECT MIN(id) FROM order_line_tbl WHERE order_id = shop_order_tbl.id)
+            ORDER BY shop_order_tbl.order_date DESC";
 
     $query = $conn->prepare($sql);
     $query->bind_param('i', $userID);
@@ -267,10 +261,7 @@ function showToShipOrders($userID)
 
     if ($result && $result->num_rows > 0) {
         while ($row = $result->fetch_assoc()) :
-            $img = $row['product_image1'];
-            $path = "/nstudio/img/product/prod" . $row['product_item_id'] . ".png";
-            blobToImage($img, $path);
-            $product_img = "/nstudio/img/product/prod" . $row['product_item_id'] . ".png";
+            $product_img = product_image_url($row['product_image1']);
 
             $orderItemCount = getOrderItemCount($row['order_id']);
 
@@ -287,7 +278,7 @@ function showToShipOrders($userID)
             $dateTime = new DateTime($row['order_date']);
             $date = $dateTime->format('m-d-Y');
 
-            $shipDateTime = new DateTime($row['ship_date']);
+            $shipDateTime = new DateTime($row['ship_date'] ?? 'now');
             $shipDate = $shipDateTime->format('m-d-Y');
             $monthNumber = (int)$shipDateTime->format('m');
 
@@ -299,7 +290,7 @@ function showToShipOrders($userID)
                 <!-- Top -->
                 <div class="hidden md:flex justify-end sm:justify-between">
                     <div class="hidden gap-2 sm:flex">
-                        <img class="w-5 h-5 object-contain" src="<?= "/nstudio/img/$row[order_status].svg" ?>" alt="delivered">
+                        <img class="w-5 h-5 object-contain" src="<?= base_path("img/$row[order_status].svg") ?>" alt="delivered">
                         <h1 class="font-semibold uppercase text-sm text-[#095d40]"><?= $row['order_status'] ?></h1>
                     </div>
                     <h1 class="text-sm sm:block hidden self-end">
@@ -308,7 +299,7 @@ function showToShipOrders($userID)
                 </div>
                 <div class="w-full flex items-center gap-2">
                     <div class="h-48 sm:h-44 xs:h-40 shrink-0">
-                        <a href="<?= "/nstudio/views/product.php?id={$product_id}&colour={$colour_id}" ?>">
+                        <a href="<?= base_path("views/product.php?id={$product_id}&colour={$colour_id}") ?>">
                             <img class="max-w-full h-full object-cover" src="<?= $product_img ?>" alt="">
                         </a>
                     </div>
@@ -328,7 +319,7 @@ function showToShipOrders($userID)
                         </div>
                         <div class="flex justify-between sm:justify-end items-end">
                             <div class="flex gap-1 sm:hidden">
-                                <img class="w-5 h-5 object-contain" src="<?= "/nstudio/img/$row[order_status].svg" ?>" alt="">
+                                <img class="w-5 h-5 object-contain" src="<?= base_path("img/$row[order_status].svg") ?>" alt="">
                                 <h1 class="font-semibold uppercase text-sm text-[#095d40]"><?= $row['order_status'] ?></h1>
                             </div>
                             <p class="text-lg sm:text-base">TOTAL : <span class="font-semibold before:content-['₱'] before:mr-[1px]"><?= $row['order_total'] ?></span></p>
@@ -369,7 +360,8 @@ function showToReceiveOrders($userID)
 {
     require 'connection.php';
 
-    $sql = 'SELECT
+    // First line of each order stands in for the order on the card.
+    $sql = "SELECT
             shop_order_tbl.*,
             order_line_tbl.*,
             product_item.product_image1
@@ -379,10 +371,9 @@ function showToReceiveOrders($userID)
             JOIN product_item ON order_line_tbl.product_item_id = product_item.id
             WHERE
             shop_order_tbl.user_id = ?
-            AND shop_order_tbl.order_status = "TO RECEIVE"
-            OR shop_order_tbl.order_status = "DELIVERED"
-            GROUP BY
-            shop_order_tbl.id';
+            AND shop_order_tbl.order_status IN ('TO RECEIVE', 'DELIVERED')
+            AND order_line_tbl.id = (SELECT MIN(id) FROM order_line_tbl WHERE order_id = shop_order_tbl.id)
+            ORDER BY shop_order_tbl.order_date DESC";
 
     $query = $conn->prepare($sql);
     $query->bind_param('i', $userID);
@@ -392,10 +383,7 @@ function showToReceiveOrders($userID)
 
     if ($result && $result->num_rows > 0) {
         while ($row = $result->fetch_assoc()) :
-            $img = $row['product_image1'];
-            $path = "/nstudio/img/product/prod" . $row['product_item_id'] . ".png";
-            blobToImage($img, $path);
-            $product_img = "/nstudio/img/product/prod" . $row['product_item_id'] . ".png";
+            $product_img = product_image_url($row['product_image1']);
 
             $orderItemCount = getOrderItemCount($row['order_id']);
 
@@ -416,7 +404,7 @@ function showToReceiveOrders($userID)
                 <!-- Top -->
                 <div class="hidden md:flex justify-end sm:justify-between">
                     <div class="hidden gap-2 sm:flex">
-                        <img class="w-5 h-5 object-contain" src="<?= "/nstudio/img/$row[order_status].svg" ?>" alt="delivered">
+                        <img class="w-5 h-5 object-contain" src="<?= base_path("img/$row[order_status].svg") ?>" alt="delivered">
                         <h1 class="font-semibold uppercase text-sm text-[#095d40]"><?= $row['order_status'] ?></h1>
                     </div>
                     <h1 class="text-sm sm:block hidden self-end">
@@ -425,7 +413,7 @@ function showToReceiveOrders($userID)
                 </div>
                 <div class="w-full flex items-center gap-2">
                     <div class="h-48 sm:h-44 xs:h-40 shrink-0">
-                        <a href="<?= "/nstudio/views/product.php?id={$product_id}&colour={$colour_id}" ?>">
+                        <a href="<?= base_path("views/product.php?id={$product_id}&colour={$colour_id}") ?>">
                             <img class="max-w-full h-full object-cover" src="<?= $product_img ?>" alt="">
                         </a>
                     </div>
@@ -445,7 +433,7 @@ function showToReceiveOrders($userID)
                         </div>
                         <div class="flex justify-between sm:justify-end items-end">
                             <div class="flex gap-1 sm:hidden">
-                                <img class="w-5 h-5 object-contain" src="<?= "/nstudio/img/$row[order_status].svg" ?>" alt="">
+                                <img class="w-5 h-5 object-contain" src="<?= base_path("img/$row[order_status].svg") ?>" alt="">
                                 <h1 class="font-semibold uppercase text-sm text-[#095d40]"><?= $row['order_status'] ?></h1>
                             </div>
                             <p class="text-lg sm:text-base">TOTAL : <span class="font-semibold before:content-['₱'] before:mr-[1px]"><?= $row['order_total'] ?></span></p>
@@ -478,16 +466,19 @@ function showCompletedProducts($userID)
 {
     require "connection.php";
 
-    $sql = 'SELECT
+    $sql = "SELECT
             shop_order_tbl.*,
             order_line_tbl.*,
-            order_line_tbl.quantity order_quantity
+            order_line_tbl.quantity order_quantity,
+            product_item.product_image1
             FROM
             shop_order_tbl
             JOIN order_line_tbl ON shop_order_tbl.id = order_line_tbl.order_id
+            JOIN product_item ON order_line_tbl.product_item_id = product_item.id
             WHERE
             shop_order_tbl.user_id = ?
-            AND shop_order_tbl.order_status = "COMPLETED"';
+            AND shop_order_tbl.order_status = 'COMPLETED'
+            ORDER BY shop_order_tbl.receive_date DESC";
 
     $query = $conn->prepare($sql);
     $query->bind_param('i', $userID);
@@ -523,7 +514,7 @@ function showCompletedProducts($userID)
             $colour_id = $item['colour_id'];
             $size_id = $item['size_id'];
 
-            $dateTime = new DateTime($row['receive_date']);
+            $dateTime = new DateTime($row['receive_date'] ?? 'now');
             $monthNumber = (int)$dateTime->format('m');
 
             $receivedMonth = $month[$monthNumber];
@@ -537,7 +528,7 @@ function showCompletedProducts($userID)
                 <!-- Top -->
                 <div class="hidden md:flex justify-end sm:justify-between">
                     <div class="hidden gap-2 sm:flex">
-                        <img class="w-5 h-5 object-contain" src="<?= "/nstudio/img/$row[order_status].svg" ?>" alt="delivered">
+                        <img class="w-5 h-5 object-contain" src="<?= base_path("img/$row[order_status].svg") ?>" alt="delivered">
                         <h1 class="font-semibold uppercase text-sm text-[#095d40]"><?= $row['order_status'] ?></h1>
                     </div>
                     <h1 class="text-sm sm:block hidden self-end">
@@ -546,8 +537,8 @@ function showCompletedProducts($userID)
                 </div>
                 <div class="w-full flex items-center gap-2">
                     <div class="h-48 md:h-44 sm:h-40 shrink-0">
-                        <a href="<?= "/nstudio/views/product.php?id={$product_id}&colour={$colour_id}" ?>">
-                            <img class="max-w-full h-full object-cover" src="<?= "/nstudio/img/product/prod$row[product_item_id].png" ?>" alt="image">
+                        <a href="<?= base_path("views/product.php?id={$product_id}&colour={$colour_id}") ?>">
+                            <img class="max-w-full h-full object-cover" src="<?= product_image_url($row['product_image1']) ?>" alt="image">
                         </a>
                     </div>
                     <div class="w-full flex flex-col justify-between gap-1 h-full px-2">
@@ -567,7 +558,7 @@ function showCompletedProducts($userID)
                         </div>
                         <div class="flex justify-between sm:justify-end items-end">
                             <div class="flex gap-2 sm:hidden">
-                                <img class="w-5 h-5 object-contain" src="<?= "/nstudio/img/$row[order_status].svg" ?>" alt="delivered">
+                                <img class="w-5 h-5 object-contain" src="<?= base_path("img/$row[order_status].svg") ?>" alt="delivered">
                                 <h1 class="font-semibold uppercase text-sm text-[#095d40]"><?= $row['order_status'] ?></h1>
                             </div>
                             <p class="text-lg sm:text-base">TOTAL: <span class="font-semibold before:content-['₱'] before:mr-[1px]"><?= $row['order_total'] ?></span></p>
@@ -583,7 +574,7 @@ function showCompletedProducts($userID)
                     </div>
                     <div class="w-full flex justify-end sm:justify-between gap-3 xs:gap-[4px] uppercase">
                         <div class="w-[10rem] h-[2.5rem] border border-[#101010] bg-[#101010] text-white">
-                            <a href="<?= "/nstudio/views/product.php?id={$product_id}&colour={$colour_id}" ?>">
+                            <a href="<?= base_path("views/product.php?id={$product_id}&colour={$colour_id}") ?>">
                                 <button id="buyAgainBtn" class="text-sm w-full h-full">Buy Again</button>
                             </a>
                         </div>
@@ -608,7 +599,8 @@ function showCancelledOrders($userID)
 {
     require 'connection.php';
 
-    $sql = 'SELECT
+    // First line of each order stands in for the order on the card.
+    $sql = "SELECT
             shop_order_tbl.*,
             order_line_tbl.*,
             product_item.product_image1
@@ -618,9 +610,9 @@ function showCancelledOrders($userID)
             JOIN product_item ON order_line_tbl.product_item_id = product_item.id
             WHERE
             shop_order_tbl.user_id = ?
-            AND shop_order_tbl.order_status = "CANCELLED"
-            GROUP BY
-            shop_order_tbl.id';
+            AND shop_order_tbl.order_status = 'CANCELLED'
+            AND order_line_tbl.id = (SELECT MIN(id) FROM order_line_tbl WHERE order_id = shop_order_tbl.id)
+            ORDER BY shop_order_tbl.order_date DESC";
 
     $query = $conn->prepare($sql);
     $query->bind_param('i', $userID);
@@ -630,10 +622,7 @@ function showCancelledOrders($userID)
 
     if ($result && $result->num_rows > 0) {
         while ($row = $result->fetch_assoc()) :
-            $img = $row['product_image1'];
-            $path = "/nstudio/img/product/prod" . $row['product_item_id'] . ".png";
-            blobToImage($img, $path);
-            $product_img = "/nstudio/img/product/prod" . $row['product_item_id'] . ".png";
+            $product_img = product_image_url($row['product_image1']);
 
             $orderItemCount = getOrderItemCount($row['order_id']);
 
@@ -654,7 +643,7 @@ function showCancelledOrders($userID)
                 <!-- Top -->
                 <div class="hidden md:flex justify-end sm:justify-between">
                     <div class="hidden gap-2 sm:flex">
-                        <img class="w-5 h-5 object-contain" src="<?= "/nstudio/img/$row[order_status].svg" ?>" alt="delivered">
+                        <img class="w-5 h-5 object-contain" src="<?= base_path("img/$row[order_status].svg") ?>" alt="delivered">
                         <h1 class="font-semibold uppercase text-sm text-[#ff5555]"><?= $row['order_status'] ?></h1>
                     </div>
                     <h1 class="text-sm sm:block hidden self-end">
@@ -663,7 +652,7 @@ function showCancelledOrders($userID)
                 </div>
                 <div class="w-full flex items-center gap-2">
                     <div class="h-48 sm:h-44 xs:h-40 shrink-0">
-                        <a href="<?= "/nstudio/views/product.php?id={$product_id}&colour={$colour_id}" ?>">
+                        <a href="<?= base_path("views/product.php?id={$product_id}&colour={$colour_id}") ?>">
                             <img class="max-w-full h-full object-cover" src="<?= $product_img ?>" alt="">
                         </a>
                     </div>
@@ -683,7 +672,7 @@ function showCancelledOrders($userID)
                         </div>
                         <div class="flex justify-between sm:justify-end items-end">
                             <div class="flex gap-1 sm:hidden">
-                                <img class="w-5 h-5 object-contain" src="<?= "/nstudio/img/$row[order_status].svg" ?>" alt="">
+                                <img class="w-5 h-5 object-contain" src="<?= base_path("img/$row[order_status].svg") ?>" alt="">
                                 <h1 class="font-semibold uppercase text-sm text-[#ff5555]"><?= $row['order_status'] ?></h1>
                             </div>
                             <p class="text-lg sm:text-base">TOTAL : <span class="font-semibold before:content-['₱'] before:mr-[1px]"><?= $row['order_total'] ?></span></p>

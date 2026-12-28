@@ -1,9 +1,11 @@
 <?php
 
-function dd($value)
-{
-    var_dump("<pre>$value</pre>");
-    die(1);
+if (!function_exists('dd')) {
+    function dd($value)
+    {
+        var_dump("<pre>$value</pre>");
+        die(1);
+    }
 }
 
 function hash_password($passw)
@@ -20,19 +22,16 @@ function loginAuth($usernameEmail, $password)
 {
     require "connection.php";
 
-
-    if (filter_var($usernameEmail, FILTER_VALIDATE_EMAIL)) {
-        $sql = "SELECT * FROM site_user WHERE email = BINARY '$usernameEmail'";
-        $result = $conn->query($sql);
-    } else {
-        $sql = "SELECT * FROM site_user WHERE username = BINARY '$usernameEmail'";
-        $result = $conn->query($sql);
-    }
+    $column = filter_var($usernameEmail, FILTER_VALIDATE_EMAIL) ? 'email' : 'username';
+    $query = $conn->prepare("SELECT * FROM site_user WHERE $column = ?");
+    $query->bind_param('s', $usernameEmail);
+    $query->execute();
+    $result = $query->get_result();
 
     if ($result && $result->num_rows > 0) {
         $row = $result->fetch_assoc();
 
-        if (password_verify($password, $row["password"])) {
+        if ($row[$column] === $usernameEmail && password_verify($password, $row["password"])) {
             $_SESSION['id'] = $row['id'];
             return true;
         } else {
@@ -49,8 +48,10 @@ function signUpAuth($fname, $lname, $contact, $username, $email, $password)
 {
     require "connection.php";
 
-    $sql = "SELECT * FROM site_user WHERE username='$username' OR email='$email'";
-    $result = $conn->query($sql);
+    $query = $conn->prepare("SELECT * FROM site_user WHERE username = ? OR email = ?");
+    $query->bind_param('ss', $username, $email);
+    $query->execute();
+    $result = $query->get_result();
 
     if ($result && $result->num_rows > 0) {
         return false;
@@ -58,7 +59,7 @@ function signUpAuth($fname, $lname, $contact, $username, $email, $password)
 
     $hashedPass = hash_password($password);
 
-    $insertSql = "INSERT INTO site_user VALUES (DEFAULT, ?, ?, ?, ?, ?, ?, DEFAULT, DEFAULT, DEFAULT)";
+    $insertSql = "INSERT INTO site_user (fname, lname, contact_number, username, email, password) VALUES (?, ?, ?, ?, ?, ?)";
     $query = $conn->prepare($insertSql);
     $query->bind_param("ssssss", $fname, $lname, $contact, $username, $email, $hashedPass);
     $query->execute();
@@ -75,22 +76,20 @@ function updateUserStatus($userID, $status)
     require "connection.php";
 
     $status = intval($status);
-    $sql = "UPDATE site_user SET status=$status, token=DEFAULT WHERE id='$userID'";
-    $result = $conn->query($sql);
+    $query = $conn->prepare("UPDATE site_user SET status = ?, token = DEFAULT WHERE id = ?");
+    $query->bind_param('ii', $status, $userID);
 
-    if ($result) {
-        return true;
-    } else {
-        return false;
-    }
+    return $query->execute();
 }
 
 function checkEmail($email)
 {
     require "connection.php";
 
-    $sql = "SELECT * FROM site_user WHERE email='$email'";
-    $result = $conn->query($sql);
+    $query = $conn->prepare("SELECT id FROM site_user WHERE email = ?");
+    $query->bind_param('s', $email);
+    $query->execute();
+    $result = $query->get_result();
 
     if ($result && $result->num_rows > 0) {
         return true;

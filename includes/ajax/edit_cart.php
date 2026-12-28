@@ -9,7 +9,8 @@ require "../connection.php";
 if (isset($_SESSION['id']) && $_SESSION['id'] !== "") {
     $userID = $_SESSION['id'];
 } else {
-    header("Location: /nstudio/login.php");
+    header('Location: ' . base_path('login.php'));
+    exit;
 }
 
 if ($_SERVER['REQUEST_METHOD'] == "GET") {
@@ -55,12 +56,12 @@ if ($_SERVER['REQUEST_METHOD'] == "GET") {
     }
 } elseif ($_SERVER['REQUEST_METHOD'] == "POST") {
     if (isset($_POST['action']) && $_POST['action'] == "done" && isset($_POST['item_id']) && isset($_POST['currentItemID'])) {
-        $product_item_id = $_POST['item_id'];
-        $currentItemID = $_POST['currentItemID'];
+        $product_item_id = (int) $_POST['item_id'];
+        $currentItemID = (int) $_POST['currentItemID'];
         // check if the item already exist in the cart
-        $sql = "SELECT * FROM cart_tbl WHERE product_item_id = ?";
+        $sql = "SELECT * FROM cart_tbl WHERE user_id = ? AND product_item_id = ?";
         $query = $conn->prepare($sql);
-        $query->bind_param('i', $product_item_id);
+        $query->bind_param('ii', $userID, $product_item_id);
         $query->execute();
 
         $result = $query->get_result();
@@ -69,16 +70,19 @@ if ($_SERVER['REQUEST_METHOD'] == "GET") {
             $row = $result->fetch_assoc();
             // if the selected value is already in the cart then just update the quantity of that cart
             if ($row['product_item_id'] == $product_item_id) {
-                $sql = "SELECT quantity FROM cart_tbl WHERE product_item_id = $currentItemID";
-                $quantity = $conn->query($sql)->fetch_assoc();
+                $query = $conn->prepare("SELECT quantity FROM cart_tbl WHERE user_id = ? AND product_item_id = ?");
+                $query->bind_param('ii', $userID, $currentItemID);
+                $query->execute();
+                $quantity = $query->get_result()->fetch_assoc();
 
-                $sqlDelete = "DELETE FROM cart_tbl WHERE product_item_id = $currentItemID";
-                $result = $conn->query($sqlDelete);
+                $query = $conn->prepare("DELETE FROM cart_tbl WHERE user_id = ? AND product_item_id = ?");
+                $query->bind_param('ii', $userID, $currentItemID);
+                $result = $quantity && $query->execute();
 
                 if ($result) {
-                    $sql = "UPDATE cart_tbl SET quantity = quantity + $quantity[quantity] WHERE product_item_id = ?";
+                    $sql = "UPDATE cart_tbl SET quantity = quantity + ? WHERE user_id = ? AND product_item_id = ?";
                     $query = $conn->prepare($sql);
-                    $query->bind_param('i', $product_item_id);
+                    $query->bind_param('iii', $quantity['quantity'], $userID, $product_item_id);
                     $query->execute();
 
                     if ($query->affected_rows == 1) {
@@ -95,9 +99,9 @@ if ($_SERVER['REQUEST_METHOD'] == "GET") {
             }
         }
         // real editing here
-        $sql = "UPDATE cart_tbl SET product_item_id = ?  WHERE product_item_id = ?";
+        $sql = "UPDATE cart_tbl SET product_item_id = ? WHERE user_id = ? AND product_item_id = ?";
         $query = $conn->prepare($sql);
-        $query->bind_param("ii", $product_item_id, $currentItemID);
+        $query->bind_param("iii", $product_item_id, $userID, $currentItemID);
 
         if ($query->execute()) {
             $sql = "SELECT
