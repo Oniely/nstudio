@@ -40,7 +40,7 @@ class EcommerceStore extends Auth
     public function showCaseProducts()
     {
 
-        $dataSet = $this->db->getShowCaseProducts();
+        $dataSet = $this->db->getShowCaseProducts() ?? [];
         $imageData = [];
 
         foreach ($dataSet as $row) {
@@ -64,7 +64,7 @@ class EcommerceStore extends Auth
 
     public function showCategoryLinks($category)
     {
-        $links = $this->db->getCategoryLinks($category);
+        $links = $this->db->getCategoryLinks($category) ?? [];
 
         foreach ($links as $link) {
             $this->render->categoryLinks($link);
@@ -123,7 +123,7 @@ class EcommerceStore extends Auth
 
     public function showCheckoutProducts($userID)
     {
-        $products = $this->db->getCheckoutProducts($userID);
+        $products = $this->db->getCheckoutProducts($userID) ?? [];
         $subtotal = 0;
         $product_items = [];
         foreach ($products as $row) {
@@ -152,7 +152,7 @@ class EcommerceStore extends Auth
     public function showUserAddresses($userID)
     {
         $sql = "SELECT * FROM user_address WHERE user_id = ?";
-        $address = $this->db->select($sql, [$userID]);
+        $address = $this->db->select($sql, [$userID]) ?? [];
         if (sizeof($address) === 0) {
             echo '<div class="h-[6rem] flex items-center">
                     <h1>No added address yet.</h1>

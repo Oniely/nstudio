@@ -278,7 +278,7 @@ function showToShipOrders($userID)
             $dateTime = new DateTime($row['order_date']);
             $date = $dateTime->format('m-d-Y');
 
-            $shipDateTime = new DateTime($row['ship_date']);
+            $shipDateTime = new DateTime($row['ship_date'] ?? 'now');
             $shipDate = $shipDateTime->format('m-d-Y');
             $monthNumber = (int)$shipDateTime->format('m');
 
@@ -514,7 +514,7 @@ function showCompletedProducts($userID)
             $colour_id = $item['colour_id'];
             $size_id = $item['size_id'];
 
-            $dateTime = new DateTime($row['receive_date']);
+            $dateTime = new DateTime($row['receive_date'] ?? 'now');
             $monthNumber = (int)$dateTime->format('m');
 
             $receivedMonth = $month[$monthNumber];

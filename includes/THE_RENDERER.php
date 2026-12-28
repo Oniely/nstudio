@@ -40,7 +40,7 @@ class ProductRenderer
 
     public function showColorButtons($product_id, $type = 'card')
     {
-        $buttons = $this->db->getColorButtons($product_id);
+        $buttons = $this->db->getColorButtons($product_id) ?? [];
 
         foreach ($buttons as $row) {
             $this->colorButtons($row, $type);
@@ -325,7 +325,7 @@ class ProductRenderer
 
     public function showProductColorButtons($product_id, $colour_id)
     {
-        $colorButtons = $this->db->getProductAvailableColor($product_id);
+        $colorButtons = $this->db->getProductAvailableColor($product_id) ?? [];
 
         foreach ($colorButtons as $button) {
             $this->colorButtons($button, 'view', $colour_id);
@@ -334,8 +334,8 @@ class ProductRenderer
 
     public function showProductSizeButtons($product_id, $colour_id)
     {
-        $sizes = $this->db->getAllSizes();
-        $productSizes = $this->db->getProductAvailableSize($product_id, $colour_id);
+        $sizes = $this->db->getAllSizes() ?? [];
+        $productSizes = $this->db->getProductAvailableSize($product_id, $colour_id) ?? [];
         $availableSize = [];
 
         foreach ($productSizes as $size) {
