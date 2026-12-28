@@ -1,5 +1,6 @@
 -- NStudio schema, reconstructed from the PHP code (MySQL 8 / TiDB compatible).
 SET NAMES utf8mb4;
+SET FOREIGN_KEY_CHECKS = 0;
 
 CREATE TABLE IF NOT EXISTS site_user (
     id INT UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -126,3 +127,5 @@ CREATE TABLE IF NOT EXISTS order_line_tbl (
     CONSTRAINT fk_line_order FOREIGN KEY (order_id) REFERENCES shop_order_tbl (id) ON DELETE CASCADE,
     CONSTRAINT fk_line_item FOREIGN KEY (product_item_id) REFERENCES product_item (id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+SET FOREIGN_KEY_CHECKS = 1;
