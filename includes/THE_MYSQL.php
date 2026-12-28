@@ -7,10 +7,7 @@ class Mysql extends Database
 
     public function getConnection()
     {
-        // if you want to change the default connection you can add
-        // 4 arguments for this database instance host, user, pass, dbname
-        $db = new Database();
-        return $db->connectDB();
+        return $this->connectDB();
     }
 
     public function select($query, $params = [])

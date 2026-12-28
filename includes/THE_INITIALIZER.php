@@ -9,14 +9,13 @@ function customErrorHandler($errno, $errstr, $errfile, $errline)
         exit();
     }
 
-    // error_log("Error [$errno] $errstr in $errfile on line $errline", 3, 'errors.log');
-    return true;
+    return false;
 }
 set_error_handler('customErrorHandler');
 
 
 try {
-    $realpath = realpath($_SERVER['DOCUMENT_ROOT']) . '/nstudio/includes/THE_APP.php';
+    $realpath = realpath(__DIR__ . '/THE_APP.php');
 
     if (!$realpath){
         throw new Exception("File path cannot be read or does not exist.");
