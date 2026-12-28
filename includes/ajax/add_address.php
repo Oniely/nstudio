@@ -10,6 +10,7 @@ if (isset($_SESSION['id']) && $_SESSION['id'] !== "") {
     $userID = $_SESSION['id'];
 } else {
     header('Location: ' . base_path('login.php'));
+    exit;
 }
 
 if ($_SERVER['REQUEST_METHOD'] == "POST") {
@@ -66,13 +67,13 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
                 $html .= '</button>';
                 $html .= '</div>';
                 $html .= '<div class="font-medium leading-[1.2rem]">';
-                $html .= '<p class="fullname overflow-hidden text-ellipsis whitespace-nowrap">' . $address['fname'] . ' ' . $address['lname'] . '</p>';
-                $html .= '<p class="email overflow-hidden text-ellipsis whitespace-nowrap">' . $address['email'] . '</p>';
-                $html .= '<p class="street_name overflow-hidden text-ellipsis whitespace-nowrap">' . $address['street_name'] . '</p>';
-                $html .= '<p class="city overflow-hidden text-ellipsis whitespace-nowrap">' . $address['city'] . ', ' . $address['province'] . '</p>';
-                $html .= '<p class="pcode overflow-hidden text-ellipsis whitespace-nowrap">' . $address['postal_code'] . '</p>';
-                $html .= '<p class="country overflow-hidden text-ellipsis whitespace-nowrap">' . $address['country'] . '</p>';
-                $html .= '<p class="contact_number overflow-hidden text-ellipsis whitespace-nowrap">' . $address['contact_number'] . '</p>';
+                $html .= '<p class="fullname overflow-hidden text-ellipsis whitespace-nowrap">' . e($address['fname'] . ' ' . $address['lname']) . '</p>';
+                $html .= '<p class="email overflow-hidden text-ellipsis whitespace-nowrap">' . e($address['email']) . '</p>';
+                $html .= '<p class="street_name overflow-hidden text-ellipsis whitespace-nowrap">' . e($address['street_name']) . '</p>';
+                $html .= '<p class="city overflow-hidden text-ellipsis whitespace-nowrap">' . e($address['city'] . ', ' . $address['province']) . '</p>';
+                $html .= '<p class="pcode overflow-hidden text-ellipsis whitespace-nowrap">' . e($address['postal_code']) . '</p>';
+                $html .= '<p class="country overflow-hidden text-ellipsis whitespace-nowrap">' . e($address['country']) . '</p>';
+                $html .= '<p class="contact_number overflow-hidden text-ellipsis whitespace-nowrap">' . e($address['contact_number']) . '</p>';
                 $html .= '</div>';
                 $html .= '<div class="flex justify-center items-center border border-[#505050] transition-colors delay-75 ease-in-out">';
                 $html .= '<button class="editBtn w-full h-full py-1 font-medium hover:text-white hover:bg-[#101010] active:bg-[#202020]" data-address-id="' . $address['id'] . '">Edit</button>';

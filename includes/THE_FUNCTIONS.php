@@ -1,9 +1,11 @@
 <?php
 
-function dd($value)
-{
-    var_dump("<pre>$value</pre>");
-    die(1);
+if (!function_exists('dd')) {
+    function dd($value)
+    {
+        var_dump("<pre>$value</pre>");
+        die(1);
+    }
 }
 
 function checkUserAddress($userID, $addressID)

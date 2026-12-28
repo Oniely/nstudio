@@ -15,6 +15,7 @@ if (isset($_SESSION['id']) && $_SESSION['id'] !== "") {
     $profile_img = $row['image_path'];
 } else {
     header('Location: ' . base_path('login.php'));
+    exit;
 }
 
 $provinceOptions = array(

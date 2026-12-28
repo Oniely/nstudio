@@ -19,6 +19,7 @@ if (isset($_SESSION['id']) && $_SESSION['id'] !== "") {
     $profile_img = $row['image_path'];
 } else {
     header('Location: ' . base_path('login.php'));
+    exit;
 }
 
 $purchases = true;
@@ -40,7 +41,7 @@ $purchases = true;
         <div class="container min-h-screen pt-[4rem] px-[4rem] lgt:px-[2rem] sm:px-[1rem] flex flex-col gap-7 relative overflow-hidden">
             <div class="pl-[10rem] lgt:pl-0 text-[#505050]">
                 <p class="uppercase text-sm">Account / Dashboard / Purchases</p>
-                <h1 class="capitalize text-4xl font-semibold tracking-wider">Welcome Back, <span><?= $fname ?></span>!</h1>
+                <h1 class="capitalize text-4xl font-semibold tracking-wider">Welcome Back, <span><?= e($fname) ?></span>!</h1>
                 <div class="lgt:flex w-full hidden"><?php require 'nav.php' ?></div>
             </div>
             <div class="flex items-start">

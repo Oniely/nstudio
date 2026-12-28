@@ -9,6 +9,7 @@ if (isset($_SESSION['id']) && $_SESSION['id'] !== "") {
     $userID = $_SESSION['id'];
 } else {
     header('Location: ' . base_path('login.php'));
+    exit;
 }
 
 if ($_SERVER['REQUEST_METHOD'] == "GET") {
@@ -26,11 +27,13 @@ if ($_SERVER['REQUEST_METHOD'] == "GET") {
                 JOIN product_item ON order_line_tbl.product_item_id = product_item.id
                 JOIN shop_order_tbl on shop_order_tbl.id = order_line_tbl.order_id
                 WHERE
-                order_id = ?';
+                order_id = ? AND shop_order_tbl.user_id = ?';
+    } else {
+        exit;
     }
 
     $query = $conn->prepare($sql);
-    $query->bind_param('i', $order_id);
+    $query->bind_param('ii', $order_id, $userID);
     $query->execute();
     $result = $query->get_result();
 

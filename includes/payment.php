@@ -24,7 +24,10 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST["pay"])) {
     $country = $_POST['country'];
     $contact_number = $_POST['contact_number'];
     // GET PAYMENT METHOD
-    $payment_method = $_POST['payment_method'];
+    $payment_method = $_POST['payment_method'] ?? '';
+    if (!in_array($payment_method, ['CASH ON DELIVERY', 'GCASH', 'CREDIT CARD'], true)) {
+        $payment_method = 'CASH ON DELIVERY';
+    }
 
     // CHECK IF ADDRESS ALREADY EXISTS
     $sql = "SELECT * FROM address_tbl
@@ -81,13 +84,17 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST["pay"])) {
 
     // Assign variables
     $to_pay = "TO PAY";
-    $total = $_SESSION['total'];
-    $ordered_products = $_SESSION["product_items"];
+    $total = $_SESSION['total'] ?? 0;
+    $ordered_products = $_SESSION["product_items"] ?? [];
+    if (empty($ordered_products)) {
+        header('Location: ' . base_path('views/cart.php'));
+        exit();
+    }
     // Just Checking if quantity is greater is valid
     foreach ($ordered_products as $id => $product) {
         if (!$product['quantity'] > 0) {
             echo "<script>alert('Quantity is invalid must be 1 or more.')</script>";
-            header('location: ' . $_SERVER['HTTP_REFERER']);
+            header('Location: ' . base_path('views/cart.php'));
             exit();
         }
     }
@@ -139,6 +146,6 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST["pay"])) {
         echo "<script>alert('Failed to place the order to order line.')</script>";
     }
 } else {
-    header('location' . $_SERVER['HTTP_REFERER']);
+    header('Location: ' . base_path('views/cart.php'));
     exit();
 }

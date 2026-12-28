@@ -5,11 +5,13 @@ global $conn;
 session_start();
 
 require_once '../connection.php';
+require_once '../THE_FUNCTIONS.php';
 
 if (isset($_SESSION['id']) && $_SESSION['id'] !== "") {
     $userID = $_SESSION['id'];
 } else {
     header('Location: ' . base_path('login.php'));
+    exit;
 }
 
 if ($_SERVER['REQUEST_METHOD'] == "POST") {
@@ -25,6 +27,11 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
         $country = $_POST['country'];
         $contact_number = $_POST['contact_number'];
         $default = $_POST['default'];
+
+        if (!checkUserAddress($userID, $addressID)) {
+            echo "ERROR";
+            return;
+        }
 
         $sql = "UPDATE address_tbl SET fname = ?, lname = ?, email = ?, street_name = ?, postal_code = ?, city = ?, province = ?, contact_number = ? WHERE id = ?";
         $query = $conn->prepare($sql);

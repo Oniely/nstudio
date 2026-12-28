@@ -20,6 +20,7 @@ if (isset($_SESSION['id']) && $_SESSION['id'] !== "") {
     $profile_img = $row['image_path'];
 } else {
     header('Location: ' . base_path('login.php'));
+    exit;
 }
 
 $profile = true;
@@ -50,23 +51,23 @@ $profile = true;
                 <form method="POST" class="container h-auto pl-10 md:pl-0 grid grid-cols-2 gap-10 pr-[8rem] md:pr-0" enctype="multipart/form-data">
                     <div class=" col-span-1">
                         <label for="fname" class="block text-sm font-medium text-gray-700">First Name</label>
-                        <input type="text" name="fname" id="fname" value="<?= $fname ?>" class="border w-full py-2 px-2" required>
+                        <input type="text" name="fname" id="fname" value="<?= e($fname) ?>" class="border w-full py-2 px-2" required>
                     </div>
                     <div class="col-span-1">
                         <label for="lname" class="block text-sm font-medium text-gray-700">Last Name</label>
-                        <input type="text" name="lname" id="lname" value="<?= $lname ?>" class="border w-full py-2 px-2" required>
+                        <input type="text" name="lname" id="lname" value="<?= e($lname) ?>" class="border w-full py-2 px-2" required>
                     </div>
                     <div class="col-span-1">
                         <label for="contact_number" class="block text-sm font-medium text-gray-700">Contact Number</label>
-                        <input type="text" name="contact_number" id="contact_number" value="<?= $contact_number ?>" class="border w-full py-2 px-2" required>
+                        <input type="text" name="contact_number" id="contact_number" value="<?= e($contact_number) ?>" class="border w-full py-2 px-2" required>
                     </div>
                     <div class="col-span-1">
                         <label for="username" class="block text-sm font-medium text-gray-700">Username</label>
-                        <input type="text" name="username" id="username" value="<?= $username ?>" class="border w-full py-2 px-2" required>
+                        <input type="text" name="username" id="username" value="<?= e($username) ?>" class="border w-full py-2 px-2" required>
                     </div>
                     <div class="col-span-1">
                         <label for="email" class="block text-sm font-medium text-gray-700">Email Address</label>
-                        <input type="email" name="email" id="email" value="<?= $email ?>" class="border w-full py-2 px-2" required>
+                        <input type="email" name="email" id="email" value="<?= e($email) ?>" class="border w-full py-2 px-2" required>
                     </div>
                     <div class="col-span-1">
                         <label for="password" class="block text-sm font-medium text-gray-700">Password</label>

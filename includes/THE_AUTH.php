@@ -140,29 +140,25 @@ class Auth
 
     public function getImageFromInput($inputName)
     {
-        if (isset($_FILES[$inputName]) && $_FILES[$inputName]['size'] > 0) {
-            if ($_FILES[$inputName]['error'] === UPLOAD_ERR_OK) {
-                $allowedExtensions = ['jpg', 'jpeg', 'png', 'gif'];
-                $fileExtension = pathinfo($_FILES[$inputName]['name'], PATHINFO_EXTENSION);
-
-                if (in_array(strtolower($fileExtension), $allowedExtensions)) {
-                    $file_name = $_FILES[$inputName]['name'];
-                    $file_temp = $_FILES[$inputName]['tmp_name'];
-                    $destination = 'img/profile/' . $file_name;
-
-                    if (move_uploaded_file($file_temp, "../../img/profile/" . $file_name)) {
-                        return $destination;
-                    } else {
-                        return false;
-                    }
-                } else {
-                    return false;
-                }
-            } else {
-                return false;
-            }
-        } else {
+        if (!isset($_FILES[$inputName]) || $_FILES[$inputName]['size'] <= 0 || $_FILES[$inputName]['error'] !== UPLOAD_ERR_OK) {
             return false;
         }
+
+        $allowedTypes = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/gif' => 'gif', 'image/webp' => 'webp'];
+        $file_temp = $_FILES[$inputName]['tmp_name'];
+        $mimeType = (new finfo(FILEINFO_MIME_TYPE))->file($file_temp);
+
+        if ($_FILES[$inputName]['size'] > 2 * 1024 * 1024 || !isset($allowedTypes[$mimeType]) || @getimagesize($file_temp) === false) {
+            return false;
+        }
+
+        $file_name = bin2hex(random_bytes(16)) . '.' . $allowedTypes[$mimeType];
+        $destination = 'img/profile/' . $file_name;
+
+        if (move_uploaded_file($file_temp, __DIR__ . '/../img/profile/' . $file_name)) {
+            return $destination;
+        }
+
+        return false;
     }
 }

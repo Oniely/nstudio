@@ -6,6 +6,7 @@ session_start();
 
 if (isset($_SESSION["id"]) && $_SESSION["id"] !== "") {
     header('Location: ' . base_path());
+    exit;
 }
 
 require_once "./includes/THE_MYSQL.php";
@@ -39,6 +40,7 @@ $Auth = new Auth($db);
 
                     if ($Auth->loginAuth($usernameEmail, $passw)) {
                         header('Location: index.php');
+                        exit;
                     } else {
                         echo "<span class='err'>Incorrect Credentials.</span>";
                     }

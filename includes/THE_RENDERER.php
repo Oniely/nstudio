@@ -851,13 +851,13 @@ class ProductRenderer
                 </button>
             </div>
             <div class="font-medium leading-[1.2rem]">
-                <p class="fullname overflow-hidden text-ellipsis whitespace-nowrap"><?= $address['fname'] . " " . $address['lname'] ?></p>
-                <p class="email overflow-hidden text-ellipsis whitespace-nowrap"><?= $address['email'] ?></p>
-                <p class="street_name overflow-hidden text-ellipsis whitespace-nowrap"><?= $address['street_name'] ?></p>
-                <p class="city overflow-hidden text-ellipsis whitespace-nowrap"><?= $address['city'] . ", " .  $address['province'] ?></p>
-                <p class="pcode overflow-hidden text-ellipsis whitespace-nowrap"><?= $address['postal_code'] ?></p>
-                <p class="country overflow-hidden text-ellipsis whitespace-nowrap"><?= $address['country'] ?></p>
-                <p class="contact_number overflow-hidden text-ellipsis whitespace-nowrap"><?= $address['contact_number'] ?></p>
+                <p class="fullname overflow-hidden text-ellipsis whitespace-nowrap"><?= e($address['fname'] . " " . $address['lname']) ?></p>
+                <p class="email overflow-hidden text-ellipsis whitespace-nowrap"><?= e($address['email']) ?></p>
+                <p class="street_name overflow-hidden text-ellipsis whitespace-nowrap"><?= e($address['street_name']) ?></p>
+                <p class="city overflow-hidden text-ellipsis whitespace-nowrap"><?= e($address['city'] . ", " .  $address['province']) ?></p>
+                <p class="pcode overflow-hidden text-ellipsis whitespace-nowrap"><?= e($address['postal_code']) ?></p>
+                <p class="country overflow-hidden text-ellipsis whitespace-nowrap"><?= e($address['country']) ?></p>
+                <p class="contact_number overflow-hidden text-ellipsis whitespace-nowrap"><?= e($address['contact_number']) ?></p>
             </div>
             <div class="flex justify-center items-center border border-[#505050] transition-colors delay-75 ease-in-out">
                 <button class="editBtn w-full h-full py-1 font-medium hover:text-white hover:bg-[#101010] active:bg-[#202020]" data-address-id="<?= $address['id'] ?>">Edit</button>

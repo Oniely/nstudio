@@ -9,6 +9,7 @@ if (isset($_SESSION['id']) && $_SESSION['id'] !== "") {
     $userID = $_SESSION['id'];
 } else {
     header('Location: ' . base_path('login.php'));
+    exit;
 }
 
 if (isset($_POST['action']) && $_POST['action'] === "delete_address") {
