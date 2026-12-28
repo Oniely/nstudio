@@ -99,10 +99,7 @@ $profile = true;
                         redirect('profile.php');
                         exit();
                     } else {
-                        echo
-                        "<script>
-                                alert('$msg');
-                            </script>";
+                        echo "<script>alert(" . json_encode($msg, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) . ");</script>";
                     }
                 }
 

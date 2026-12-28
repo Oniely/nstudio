@@ -57,7 +57,7 @@ if ($_SERVER['REQUEST_METHOD'] == "GET") {
                 <div class="hidden md:flex justify-end sm:justify-between">
                     <div class="hidden gap-2 sm:flex">
                         <img class="w-5 h-5 object-contain" src="<?= base_path("img/$row[order_status].svg") ?>" alt="delivered">
-                        <h1 class="font-semibold uppercase text-sm <?= $row['order_status'] == "CANCELLED" ? 'text-[#ff5555]' : 'text-[#095d40]' ?>"><?= $row['order_status'] ?></h1>
+                        <h1 class="font-semibold uppercase text-sm <?= $row['order_status'] == "CANCELLED" ? 'text-[#ff5555]' : 'text-[#095d40]' ?>"><?= e($row['order_status']) ?></h1>
                     </div>
                     <h1 class="text-sm sm:block hidden self-end">
                         <?= $date ?>
@@ -87,7 +87,7 @@ if ($_SERVER['REQUEST_METHOD'] == "GET") {
                         <div class="flex justify-between xs:justify-end items-end">
                             <div class="flex gap-1 sm:hidden">
                                 <img class="w-5 h-5 object-contain" src="<?= base_path("img/$row[order_status].svg") ?>" alt="delivered">
-                                <h1 class="font-semibold uppercase text-sm <?= $row['order_status'] == "CANCELLED" ? 'text-[#ff5555]' : 'text-[#095d40]' ?>"><?= $row['order_status'] ?></h1>
+                                <h1 class="font-semibold uppercase text-sm <?= $row['order_status'] == "CANCELLED" ? 'text-[#ff5555]' : 'text-[#095d40]' ?>"><?= e($row['order_status']) ?></h1>
                             </div>
                             <p class="text-lg sm:text-base">SUBTOTAL: <span class="font-semibold before:content-['₱'] before:mr-[1px]"><?= $row['price'] * $row['order_quantity'] ?></span></p>
                         </div>

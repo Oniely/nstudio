@@ -19,7 +19,7 @@ pass() { echo "PASS  $*"; }
 fail() { echo "FAIL  $*"; FAILS=$((FAILS + 1)); }
 
 # Stock checks read the local Docker DB, so they only run against localhost
-dbq() { docker compose exec -T db sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" -N ecommerce_db 2>/dev/null' <<< "$1"; }
+dbq() { docker compose exec -T db sh -c 'mysql --default-character-set=utf8mb4 -uroot -p"$MYSQL_ROOT_PASSWORD" -N ecommerce_db 2>/dev/null' <<< "$1"; }
 DB_CHECKS=0
 case "$BASE" in http://localhost*|http://127.0.0.1*) dbq "SELECT 1" > /dev/null 2>&1 && DB_CHECKS=1 ;; esac
 

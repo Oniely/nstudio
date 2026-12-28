@@ -162,7 +162,7 @@ function showToPayOrder($userID)
                 <div class="hidden md:flex justify-end sm:justify-between">
                     <div class="hidden gap-2 sm:flex">
                         <img class="w-5 h-5 object-contain" src="<?= base_path("img/$row[order_status].svg") ?>" alt="delivered">
-                        <h1 class="font-semibold uppercase text-sm text-[#095d40]"><?= $row['order_status'] ?></h1>
+                        <h1 class="font-semibold uppercase text-sm text-[#095d40]"><?= e($row['order_status']) ?></h1>
                     </div>
                     <h1 class="text-sm sm:block hidden self-end">
                         <?= $date ?>
@@ -191,7 +191,7 @@ function showToPayOrder($userID)
                         <div class="flex justify-between sm:justify-end items-end">
                             <div class="flex gap-1 sm:hidden">
                                 <img class="w-5 h-5 object-contain" src="<?= base_path("img/$row[order_status].svg") ?>" alt="">
-                                <h1 class="font-semibold uppercase text-sm text-[#095d40]"><?= $row['order_status'] ?></h1>
+                                <h1 class="font-semibold uppercase text-sm text-[#095d40]"><?= e($row['order_status']) ?></h1>
                             </div>
                             <p class="text-lg sm:text-base">TOTAL : <span class="font-semibold before:content-['₱'] before:mr-[1px]"><?= $row['order_total'] ?></span></p>
                         </div>
@@ -291,7 +291,7 @@ function showToShipOrders($userID)
                 <div class="hidden md:flex justify-end sm:justify-between">
                     <div class="hidden gap-2 sm:flex">
                         <img class="w-5 h-5 object-contain" src="<?= base_path("img/$row[order_status].svg") ?>" alt="delivered">
-                        <h1 class="font-semibold uppercase text-sm text-[#095d40]"><?= $row['order_status'] ?></h1>
+                        <h1 class="font-semibold uppercase text-sm text-[#095d40]"><?= e($row['order_status']) ?></h1>
                     </div>
                     <h1 class="text-sm sm:block hidden self-end">
                         <?= $date ?>
@@ -320,7 +320,7 @@ function showToShipOrders($userID)
                         <div class="flex justify-between sm:justify-end items-end">
                             <div class="flex gap-1 sm:hidden">
                                 <img class="w-5 h-5 object-contain" src="<?= base_path("img/$row[order_status].svg") ?>" alt="">
-                                <h1 class="font-semibold uppercase text-sm text-[#095d40]"><?= $row['order_status'] ?></h1>
+                                <h1 class="font-semibold uppercase text-sm text-[#095d40]"><?= e($row['order_status']) ?></h1>
                             </div>
                             <p class="text-lg sm:text-base">TOTAL : <span class="font-semibold before:content-['₱'] before:mr-[1px]"><?= $row['order_total'] ?></span></p>
                         </div>
@@ -405,7 +405,7 @@ function showToReceiveOrders($userID)
                 <div class="hidden md:flex justify-end sm:justify-between">
                     <div class="hidden gap-2 sm:flex">
                         <img class="w-5 h-5 object-contain" src="<?= base_path("img/$row[order_status].svg") ?>" alt="delivered">
-                        <h1 class="font-semibold uppercase text-sm text-[#095d40]"><?= $row['order_status'] ?></h1>
+                        <h1 class="font-semibold uppercase text-sm text-[#095d40]"><?= e($row['order_status']) ?></h1>
                     </div>
                     <h1 class="text-sm sm:block hidden self-end">
                         <?= $date ?>
@@ -434,7 +434,7 @@ function showToReceiveOrders($userID)
                         <div class="flex justify-between sm:justify-end items-end">
                             <div class="flex gap-1 sm:hidden">
                                 <img class="w-5 h-5 object-contain" src="<?= base_path("img/$row[order_status].svg") ?>" alt="">
-                                <h1 class="font-semibold uppercase text-sm text-[#095d40]"><?= $row['order_status'] ?></h1>
+                                <h1 class="font-semibold uppercase text-sm text-[#095d40]"><?= e($row['order_status']) ?></h1>
                             </div>
                             <p class="text-lg sm:text-base">TOTAL : <span class="font-semibold before:content-['₱'] before:mr-[1px]"><?= $row['order_total'] ?></span></p>
                         </div>
@@ -529,7 +529,7 @@ function showCompletedProducts($userID)
                 <div class="hidden md:flex justify-end sm:justify-between">
                     <div class="hidden gap-2 sm:flex">
                         <img class="w-5 h-5 object-contain" src="<?= base_path("img/$row[order_status].svg") ?>" alt="delivered">
-                        <h1 class="font-semibold uppercase text-sm text-[#095d40]"><?= $row['order_status'] ?></h1>
+                        <h1 class="font-semibold uppercase text-sm text-[#095d40]"><?= e($row['order_status']) ?></h1>
                     </div>
                     <h1 class="text-sm sm:block hidden self-end">
                         <?= $date ?>
@@ -559,7 +559,7 @@ function showCompletedProducts($userID)
                         <div class="flex justify-between sm:justify-end items-end">
                             <div class="flex gap-2 sm:hidden">
                                 <img class="w-5 h-5 object-contain" src="<?= base_path("img/$row[order_status].svg") ?>" alt="delivered">
-                                <h1 class="font-semibold uppercase text-sm text-[#095d40]"><?= $row['order_status'] ?></h1>
+                                <h1 class="font-semibold uppercase text-sm text-[#095d40]"><?= e($row['order_status']) ?></h1>
                             </div>
                             <p class="text-lg sm:text-base">TOTAL: <span class="font-semibold before:content-['₱'] before:mr-[1px]"><?= $row['order_total'] ?></span></p>
                         </div>
@@ -644,7 +644,7 @@ function showCancelledOrders($userID)
                 <div class="hidden md:flex justify-end sm:justify-between">
                     <div class="hidden gap-2 sm:flex">
                         <img class="w-5 h-5 object-contain" src="<?= base_path("img/$row[order_status].svg") ?>" alt="delivered">
-                        <h1 class="font-semibold uppercase text-sm text-[#ff5555]"><?= $row['order_status'] ?></h1>
+                        <h1 class="font-semibold uppercase text-sm text-[#ff5555]"><?= e($row['order_status']) ?></h1>
                     </div>
                     <h1 class="text-sm sm:block hidden self-end">
                         <?= $date ?>
@@ -673,7 +673,7 @@ function showCancelledOrders($userID)
                         <div class="flex justify-between sm:justify-end items-end">
                             <div class="flex gap-1 sm:hidden">
                                 <img class="w-5 h-5 object-contain" src="<?= base_path("img/$row[order_status].svg") ?>" alt="">
-                                <h1 class="font-semibold uppercase text-sm text-[#ff5555]"><?= $row['order_status'] ?></h1>
+                                <h1 class="font-semibold uppercase text-sm text-[#ff5555]"><?= e($row['order_status']) ?></h1>
                             </div>
                             <p class="text-lg sm:text-base">TOTAL : <span class="font-semibold before:content-['₱'] before:mr-[1px]"><?= $row['order_total'] ?></span></p>
                         </div>
