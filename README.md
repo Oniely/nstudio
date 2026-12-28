@@ -83,6 +83,8 @@ If the SMTP variables are not set, the password recovery page says recovery is u
 
    In TiDB Cloud's SQL Editor, paste each file, select all (⌘A) and then Run; otherwise only the statement under the cursor runs.
 
+   For a database created before a schema change, run the new files in `db/migrations/` in order (e.g. `001_login_attempts.sql`).
+
    TiDB Cloud's certificate is signed by a public CA, so the default `DB_SSL_CA` works. Aiven uses its own CA: download `ca.pem` from the Aiven console, add it in Render as a Secret File named `ca.pem`, and set `DB_SSL_CA=/etc/secrets/ca.pem`.
 
 2. **Web service.** In Render, choose New > Blueprint and pick this repo. `render.yaml` creates one Docker web service (free plan, Singapore) with `/healthz.php` as the health check. It returns 200 when the database answers and 503 when it doesn't.
