@@ -254,10 +254,20 @@ if grep -q 'not available right now' "$PAGES/recover_post"; then
     pass "recovery shows the SMTP-not-configured message"
 elif grep -q 'enter_code' "$PAGES/recover_post"; then
     pass "recovery sent a code (SMTP configured)"
+elif grep -q "couldn't send the email" "$PAGES/recover_post"; then
+    pass "recovery shows the send-failed message (SMTP configured but blocked)"
 else
     fail "recovery page did not show the expected message"
 fi
 reject_body recover_post 'Fatal|Uncaught|Warning:' "recovery page has no PHP errors"
+
+echo "== Login rate limit"
+for n in 1 2 3 4 5; do fetch lock_$n "$BASE/login.php" -d "usernameEmail=$USER2" -d "password=wrong$n" -d submit=1 > /dev/null; done
+fetch lock_6 "$BASE/login.php" -d "usernameEmail=$USER2" -d "password=wrong6" -d submit=1 > /dev/null
+expect_body lock_6 'Too many failed attempts' "6th failed login is locked out"
+code=$(fetch lock_good "$BASE/login.php" -d "usernameEmail=$USER2" -d "password=$PASS" -d submit=1)
+expect_code 200 "$code" "correct password is also refused during lockout"
+expect_body lock_good 'Too many failed attempts' "lockout message on correct password"
 
 echo
 echo "Pages saved in $PAGES"

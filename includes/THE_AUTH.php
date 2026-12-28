@@ -27,6 +27,47 @@ class Auth
         return $hashedPassword;
     }
 
+    const MAX_LOGIN_FAILURES = 5;
+    const LOCKOUT_MINUTES = 15;
+
+    public static function clientIp()
+    {
+        // Render's proxy appends the real client address last
+        $forwarded = $_SERVER['HTTP_X_FORWARDED_FOR'] ?? '';
+        if ($forwarded !== '') {
+            $parts = array_map('trim', explode(',', $forwarded));
+            return substr(end($parts), 0, 45);
+        }
+        return substr($_SERVER['REMOTE_ADDR'] ?? 'unknown', 0, 45);
+    }
+
+    public function isLoginLocked($identifier, $ip)
+    {
+        $rows = $this->db->select(
+            "SELECT COUNT(*) AS failures FROM login_attempts WHERE identifier = ? AND ip = ? AND attempted_at > NOW() - INTERVAL " . self::LOCKOUT_MINUTES . " MINUTE",
+            [strtolower($identifier), $ip]
+        );
+        return $rows && (int) $rows[0]['failures'] >= self::MAX_LOGIN_FAILURES;
+    }
+
+    public function recordLoginFailure($identifier, $ip)
+    {
+        try {
+            $this->db->insert("INSERT INTO login_attempts (identifier, ip) VALUES (?, ?)", [strtolower($identifier), $ip]);
+        } catch (PDOException $e) {
+            error_log('Login attempt not recorded: ' . $e->getMessage());
+        }
+    }
+
+    public function clearLoginFailures($identifier, $ip)
+    {
+        try {
+            $this->db->delete("DELETE FROM login_attempts WHERE identifier = ? AND ip = ?", [strtolower($identifier), $ip]);
+        } catch (PDOException $e) {
+            error_log('Login attempts not cleared: ' . $e->getMessage());
+        }
+    }
+
     public function loginAuth($userNameEmail, $password)
     {
         $column = filter_var($userNameEmail, FILTER_VALIDATE_EMAIL) ? 'email' : 'username';

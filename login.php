@@ -38,13 +38,18 @@ $Auth = new Auth($db);
                 include_once "./includes/auth.php";
 
                 if (isset($_POST['submit'])) {
-                    $usernameEmail = $_POST['usernameEmail'];
-                    $passw = $_POST['password'];
+                    $usernameEmail = (string) ($_POST['usernameEmail'] ?? '');
+                    $passw = (string) ($_POST['password'] ?? '');
+                    $ip = Auth::clientIp();
 
-                    if ($Auth->loginAuth($usernameEmail, $passw)) {
+                    if ($Auth->isLoginLocked($usernameEmail, $ip)) {
+                        echo "<span class='err'>Too many failed attempts. Please wait 15 minutes and try again.</span>";
+                    } elseif ($Auth->loginAuth($usernameEmail, $passw)) {
+                        $Auth->clearLoginFailures($usernameEmail, $ip);
                         header('Location: index.php');
                         exit;
                     } else {
+                        $Auth->recordLoginFailure($usernameEmail, $ip);
                         echo "<span class='err'>Incorrect Credentials.</span>";
                     }
                 }

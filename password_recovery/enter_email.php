@@ -48,10 +48,15 @@ if (session_status() === PHP_SESSION_NONE) {
                                 echo "<span class='err'>Something went wrong. Token.</span>";
                             }
                         } else {
-                            echo "<span class='err'>Something went wrong. Send Email.</span>";
+                            echo "<span class='err'>We couldn't send the email right now. Please try again later.</span>";
                         }
                     } else {
-                        echo "<span class='err'>Email not found.</span>";
+                        // Same next step as a real account, so the form doesn't reveal which emails exist
+                        $_SESSION['from_enter_email'] = true;
+                        $_SESSION['recovery_email'] = $email;
+                        $_SESSION['otp_attempts'] = 0;
+                        header("Location: enter_code.php");
+                        exit;
                     }
                 }
 
