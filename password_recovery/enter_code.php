@@ -2,8 +2,9 @@
 
 session_start();
 
-if (!isset($_SESSION['from_enter_email']) && $_SESSION['from_enter_email'] != true) {
+if (empty($_SESSION['from_enter_email']) || empty($_SESSION['recovery_email'])) {
     header("Location: enter_email.php");
+    exit;
 }
 
 ?>
@@ -26,12 +27,16 @@ if (!isset($_SESSION['from_enter_email']) && $_SESSION['from_enter_email'] != tr
                 require_once "../includes/auth.php";
 
                 if (isset($_POST['continue'])) {
-                    $code = $_POST['code'];
+                    $code = trim($_POST['code'] ?? '');
+                    $_SESSION['otp_attempts'] = ($_SESSION['otp_attempts'] ?? 0) + 1;
 
-                    if (strlen($code) == 6 && $code != 0) {
-                        $sql = "SELECT * FROM site_user WHERE token = ?";
+                    if ($_SESSION['otp_attempts'] > 5) {
+                        unset($_SESSION['from_enter_email'], $_SESSION['recovery_email']);
+                        echo "<span class='err'>Too many attempts. Request a new code.</span>";
+                    } elseif (preg_match('/^\d{6}$/', $code) && $code != 0) {
+                        $sql = "SELECT * FROM site_user WHERE token = ? AND email = ?";
                         $query = $conn->prepare($sql);
-                        $query->bind_param("i", $code);
+                        $query->bind_param("is", $code, $_SESSION['recovery_email']);
                         $query->execute();
 
                         $result = $query->get_result();
@@ -40,6 +45,7 @@ if (!isset($_SESSION['from_enter_email']) && $_SESSION['from_enter_email'] != tr
                             $row = $result->fetch_assoc();
                             $_SESSION['user_id'] = $row['id'];
                             header("Location: reset_password.php");
+                            exit;
                         } else {
                             echo "<span class='err'>Invalid Code.</span>";
                         }

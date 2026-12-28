@@ -3,9 +3,10 @@
 use PHPMailer\PHPMailer\PHPMailer;
 use PHPMailer\PHPMailer\Exception;
 
-require "phpmailer/src/Exception.php";
-require "phpmailer/src/PHPMailer.php";
-require "phpmailer/src/SMTP.php";
+require_once __DIR__ . "/config.php";
+require_once __DIR__ . "/PHPMailer/src/Exception.php";
+require_once __DIR__ . "/PHPMailer/src/PHPMailer.php";
+require_once __DIR__ . "/PHPMailer/src/SMTP.php";
 
 function generateOTP($length = 6)
 {
@@ -19,26 +20,34 @@ function generateOTP($length = 6)
 
 function sendEmail($email)
 {
+    if (!smtp_configured()) {
+        error_log('Password recovery email skipped: SMTP is not configured.');
+        return false;
+    }
+
+    $smtp = smtp_settings();
     $mail = new PHPMailer(true);
 
-    $mail->isSMTP();
-    $mail->Host = 'smtp.gmail.com';
-    $mail->SMTPAuth = true;
-    $mail->Username = "nechmastudio@gmail.com";
-    $mail->Password = "qxzr xycs wybs jowo";
-    $mail->SMTPSecure = 'ssl';
-    $mail->Port = 465;
+    try {
+        $mail->isSMTP();
+        $mail->Host = $smtp['host'];
+        $mail->SMTPAuth = true;
+        $mail->Username = $smtp['user'];
+        $mail->Password = $smtp['password'];
+        $mail->SMTPSecure = $smtp['port'] === 465 ? PHPMailer::ENCRYPTION_SMTPS : PHPMailer::ENCRYPTION_STARTTLS;
+        $mail->Port = $smtp['port'];
 
-    $mail->setFrom('nechmastudio@gmail.com'); /* Sender */
-    $mail->addAddress($email); /* Receiver */
-    $mail->isHTML(true);
+        $mail->setFrom($smtp['from'], $smtp['from_name']);
+        $mail->addAddress($email); /* Receiver */
+        $mail->isHTML(true);
 
-    $otp = generateOTP();
+        $otp = generateOTP();
+        $safeEmail = htmlspecialchars($email, ENT_QUOTES, 'UTF-8');
 
-    $mail->Subject = 'Nechma Studio Password Recovery OTP';
-    // prettier-ignore
-    $mail->Body = "
-Dear $email,<br><br>
+        $mail->Subject = 'Nechma Studio Password Recovery OTP';
+        // prettier-ignore
+        $mail->Body = "
+Dear $safeEmail,<br><br>
 
 We hope this message finds you well. If you've requested to recover your Nechma Studio account password, we're here to assist you.<br><br>
 
@@ -54,10 +63,11 @@ Best regards,<br>
 Nechma Studio Team<br>
 <a href='http://www.nechma-studio.com'>www.nechma-studio.com</a>";
 
-    if ($mail->send()) {
+        $mail->send();
         $_SESSION['otp'] = $otp;
         return true;
-    } else {
+    } catch (Exception $e) {
+        error_log('Password recovery email failed: ' . $mail->ErrorInfo);
         return false;
     }
 }
