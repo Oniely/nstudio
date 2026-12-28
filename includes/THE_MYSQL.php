@@ -34,6 +34,8 @@ class Mysql extends Database
         'product_tbl' => ['product_id', 'product_category', 'keywords'],
         'product_item' => ['id', 'product_id'],
     ];
+    // One in-stock item per product colour, so product grids show each colour once.
+    const FIRST_ITEM_PER_COLOUR = "SELECT MIN(id) FROM product_item WHERE quantity > 0 GROUP BY product_id, colour_id";
     const ALLOWED_OPERATORS = ['=', '<>', '<', '>', '<=', '>=', 'LIKE'];
 
     private function whereClause($tableName, $rowName, $operator)
@@ -122,7 +124,7 @@ class Mysql extends Database
             $initialQuery .= " AND product_tbl.product_new = 1 ";
         }
 
-        $byQuery = "GROUP BY product_tbl.product_id, product_item.colour_id ORDER BY RAND() LIMIT " . (int) $limit;
+        $byQuery = " AND product_item.id IN (" . self::FIRST_ITEM_PER_COLOUR . ") ORDER BY RAND() LIMIT " . (int) $limit;
         $sqlQuery = $initialQuery .= $byQuery;
 
         return $this->select($sqlQuery, [$category]);
@@ -167,7 +169,7 @@ class Mysql extends Database
             $initialQuery .= " WHERE product_tbl.product_type_id = ? AND product_tbl.product_category = ? ";
         }
 
-        $byQuery = "GROUP BY product_tbl.product_id, product_item.colour_id ORDER BY RAND()";
+        $byQuery = " AND product_item.id IN (" . self::FIRST_ITEM_PER_COLOUR . ") ORDER BY RAND()";
         $sqlQuery = $initialQuery .= $byQuery;
 
         if ($type_id == null || $type_id < 1) {
@@ -180,9 +182,9 @@ class Mysql extends Database
     public function getShowCaseProducts()
     {
         $sqlQuery =
-            "SELECT * 
-            FROM product_item 
-            GROUP BY product_id
+            "SELECT *
+            FROM product_item
+            WHERE id IN (SELECT MIN(id) FROM product_item WHERE quantity > 0 GROUP BY product_id)
             ORDER BY RAND() LIMIT 4";
 
         return $this->select($sqlQuery);
@@ -204,7 +206,7 @@ class Mysql extends Database
         if ($newOnly == true) {
             $initialQuery .= " AND product_tbl.product_new = 1 ";
         }
-        $byQuery = "GROUP BY product_tbl.product_id, product_item.colour_id";
+        $byQuery = " AND product_item.id IN (" . self::FIRST_ITEM_PER_COLOUR . ")";
         $sqlQuery = $initialQuery .= $byQuery;
 
         $stmt = $this->getConnection()->prepare($sqlQuery);

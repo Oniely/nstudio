@@ -176,10 +176,10 @@ class EcommerceStore extends Auth
         )
         AND pi.id <> ?
         AND pi.product_id <> ?
-        GROUP BY pi.product_id, pt.product_id
+        AND pi.id IN (SELECT MIN(id) FROM product_item WHERE quantity > 0 GROUP BY product_id)
         ORDER BY RAND() LIMIT 4";
 
-        $suggestedProducts = $this->db->select($sql, [$product_id, $product_item_id, $product_id]);
+        $suggestedProducts = $this->db->select($sql, [$product_id, $product_item_id, $product_id]) ?? [];
 
         foreach ($suggestedProducts as $row) {
             $this->render->productSuggestions($row);

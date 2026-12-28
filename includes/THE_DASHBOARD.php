@@ -98,7 +98,7 @@ function orderCount($userID, $orderStatus, $orderStatus2 = "")
             return false;
         }
     } else {
-        $sql = "SELECT COUNT(*) as count FROM shop_order_tbl WHERE user_id = ? AND order_status = ? || order_status = ?";
+        $sql = "SELECT COUNT(*) as count FROM shop_order_tbl WHERE user_id = ? AND (order_status = ? OR order_status = ?)";
         $query = $conn->prepare($sql);
         $query->bind_param('iss', $userID, $orderStatus, $orderStatus2);
         $query->execute();
@@ -117,7 +117,8 @@ function showToPayOrder($userID)
 {
     require 'connection.php';
 
-    $sql = 'SELECT
+    // First line of each order stands in for the order on the card.
+    $sql = "SELECT
             shop_order_tbl.*,
             order_line_tbl.*,
             product_item.product_image1
@@ -127,9 +128,9 @@ function showToPayOrder($userID)
             JOIN product_item ON order_line_tbl.product_item_id = product_item.id
             WHERE
             shop_order_tbl.user_id = ?
-            AND shop_order_tbl.order_status = "TO PAY"
-            GROUP BY
-            shop_order_tbl.id';
+            AND shop_order_tbl.order_status = 'TO PAY'
+            AND order_line_tbl.id = (SELECT MIN(id) FROM order_line_tbl WHERE order_id = shop_order_tbl.id)
+            ORDER BY shop_order_tbl.order_date DESC";
 
     $query = $conn->prepare($sql);
     $query->bind_param('i', $userID);
@@ -222,7 +223,8 @@ function showToShipOrders($userID)
 {
     require 'connection.php';
 
-    $sql = 'SELECT
+    // First line of each order stands in for the order on the card.
+    $sql = "SELECT
             shop_order_tbl.*,
             order_line_tbl.*,
             product_item.product_image1
@@ -232,9 +234,9 @@ function showToShipOrders($userID)
             JOIN product_item ON order_line_tbl.product_item_id = product_item.id
             WHERE
             shop_order_tbl.user_id = ?
-            AND shop_order_tbl.order_status = "TO SHIP" || shop_order_tbl.order_status = "SHIPPED"
-            GROUP BY
-            shop_order_tbl.id';
+            AND shop_order_tbl.order_status IN ('TO SHIP', 'SHIPPED')
+            AND order_line_tbl.id = (SELECT MIN(id) FROM order_line_tbl WHERE order_id = shop_order_tbl.id)
+            ORDER BY shop_order_tbl.order_date DESC";
 
     $query = $conn->prepare($sql);
     $query->bind_param('i', $userID);
@@ -358,7 +360,8 @@ function showToReceiveOrders($userID)
 {
     require 'connection.php';
 
-    $sql = 'SELECT
+    // First line of each order stands in for the order on the card.
+    $sql = "SELECT
             shop_order_tbl.*,
             order_line_tbl.*,
             product_item.product_image1
@@ -368,10 +371,9 @@ function showToReceiveOrders($userID)
             JOIN product_item ON order_line_tbl.product_item_id = product_item.id
             WHERE
             shop_order_tbl.user_id = ?
-            AND shop_order_tbl.order_status = "TO RECEIVE"
-            OR shop_order_tbl.order_status = "DELIVERED"
-            GROUP BY
-            shop_order_tbl.id';
+            AND shop_order_tbl.order_status IN ('TO RECEIVE', 'DELIVERED')
+            AND order_line_tbl.id = (SELECT MIN(id) FROM order_line_tbl WHERE order_id = shop_order_tbl.id)
+            ORDER BY shop_order_tbl.order_date DESC";
 
     $query = $conn->prepare($sql);
     $query->bind_param('i', $userID);
@@ -464,7 +466,7 @@ function showCompletedProducts($userID)
 {
     require "connection.php";
 
-    $sql = 'SELECT
+    $sql = "SELECT
             shop_order_tbl.*,
             order_line_tbl.*,
             order_line_tbl.quantity order_quantity,
@@ -475,7 +477,8 @@ function showCompletedProducts($userID)
             JOIN product_item ON order_line_tbl.product_item_id = product_item.id
             WHERE
             shop_order_tbl.user_id = ?
-            AND shop_order_tbl.order_status = "COMPLETED"';
+            AND shop_order_tbl.order_status = 'COMPLETED'
+            ORDER BY shop_order_tbl.receive_date DESC";
 
     $query = $conn->prepare($sql);
     $query->bind_param('i', $userID);
@@ -596,7 +599,8 @@ function showCancelledOrders($userID)
 {
     require 'connection.php';
 
-    $sql = 'SELECT
+    // First line of each order stands in for the order on the card.
+    $sql = "SELECT
             shop_order_tbl.*,
             order_line_tbl.*,
             product_item.product_image1
@@ -606,9 +610,9 @@ function showCancelledOrders($userID)
             JOIN product_item ON order_line_tbl.product_item_id = product_item.id
             WHERE
             shop_order_tbl.user_id = ?
-            AND shop_order_tbl.order_status = "CANCELLED"
-            GROUP BY
-            shop_order_tbl.id';
+            AND shop_order_tbl.order_status = 'CANCELLED'
+            AND order_line_tbl.id = (SELECT MIN(id) FROM order_line_tbl WHERE order_id = shop_order_tbl.id)
+            ORDER BY shop_order_tbl.order_date DESC";
 
     $query = $conn->prepare($sql);
     $query->bind_param('i', $userID);

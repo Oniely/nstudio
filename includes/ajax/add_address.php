@@ -26,7 +26,7 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
     $default = $_POST['default'];
 
     if (isset($_POST['action']) && $_POST['action'] == "add_address") {
-        $sql = "INSERT INTO address_tbl VALUES (DEFAULT, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+        $sql = "INSERT INTO address_tbl (fname, lname, email, street_name, postal_code, city, province, country, contact_number) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
         $query = $conn->prepare($sql);
         $query->bind_param("sssssssss", $fname, $lname, $email, $street_name, $pcode, $city, $province, $country, $contact_number);
         $query->execute();
@@ -43,7 +43,7 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
                 $default = 0;
             }
 
-            $sql = "INSERT INTO user_address VALUES (?, ?, ?)";
+            $sql = "INSERT INTO user_address (user_id, address_id, is_default) VALUES (?, ?, ?)";
             $query = $conn->prepare($sql);
             $query->bind_param("iii", $userID, $addressID, $default);
             $query->execute();

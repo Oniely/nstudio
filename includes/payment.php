@@ -31,7 +31,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST["pay"])) {
             WHERE fname = ?
             AND lname = ?
             AND email = ?
-            AND street_name LIKE '%' || ? || '%'
+            AND street_name LIKE CONCAT('%', ?, '%')
             AND postal_code = ?
             AND city = ?
             AND province = ?
@@ -47,7 +47,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST["pay"])) {
 
     // IF RESULT IS NULL (non existent), INSERT NEW ADDRESS TO ADDRESS TBL
     if ($result && $result->num_rows < 1) {
-        $sql = "INSERT INTO address_tbl VALUES (DEFAULT, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+        $sql = "INSERT INTO address_tbl (fname, lname, email, street_name, postal_code, city, province, country, contact_number) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
         $query = $conn->prepare($sql);
         $query->bind_param("sssssssss", $fname, $lname, $email, $street_name, $pcode, $city, $province, $country, $contact_number);
         $query->execute();
@@ -93,7 +93,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST["pay"])) {
     }
 
     // INSERT ORDER TO SHOP ORDER TBL
-    $shopSql = "INSERT INTO shop_order_tbl VALUES (DEFAULT, ?, DEFAULT, DEFAULT, DEFAULT, ?, ?, ?, ?)";
+    $shopSql = "INSERT INTO shop_order_tbl (user_id, payment_method, address_id, order_total, order_status) VALUES (?, ?, ?, ?, ?)";
     $shopQuery = $conn->prepare($shopSql);
     $shopQuery->bind_param("isids", $userID, $payment_method, $addressID, $total, $to_pay);
     $shopQuery->execute();
@@ -103,7 +103,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && isset($_POST["pay"])) {
         $orderID = $conn->insert_id;
         // LOOP THROUGH EACH PRODUCT AND INSERT TO ORDER LINE TBL
         foreach ($ordered_products as $id => $product) {
-            $orderSql = "INSERT INTO order_line_tbl VALUES (DEFAULT, ?, ?, ?, ?)";
+            $orderSql = "INSERT INTO order_line_tbl (product_item_id, order_id, quantity, price) VALUES (?, ?, ?, ?)";
             $orderQuery = $conn->prepare($orderSql);
             $orderQuery->bind_param("iiid", $id, $orderID, $product['quantity'], $product['price']);
             $orderQuery->execute();
