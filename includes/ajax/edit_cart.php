@@ -2,7 +2,9 @@
 
 global $conn;
 
-session_start();
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 
 require "../connection.php";
 
@@ -42,7 +44,7 @@ if ($_SERVER['REQUEST_METHOD'] == "GET") {
                 <?php
                 while ($row = $result->fetch_assoc()) :
                 ?>
-                    <option class="text-gray-400" value="<?= $row['id'] ?>" <?= $product_item_id == $row['id'] ? "selected" : "" ?>><?= $row['colour_value'] .  " | " . $row['size_value'] ?></option>
+                    <option class="text-gray-400" value="<?= $row['id'] ?>" <?= $product_item_id == $row['id'] ? "selected" : "" ?>><?= e($row["colour_value"] . " | " . $row["size_value"]) ?></option>
                 <?php
                 endwhile;
                 ?>
@@ -124,7 +126,7 @@ if ($_SERVER['REQUEST_METHOD'] == "GET") {
             if ($result && $result->num_rows > 0) {
                 $row = $result->fetch_assoc();
             ?>
-                <p class="text-gray-400"><?= $row['colour_value'] ?> | <?= $row['size_value'] ?></p>
+                <p class="text-gray-400"><?= e($row['colour_value']) ?> | <?= e($row['size_value']) ?></p>
 <?php
             }
         } else {

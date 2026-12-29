@@ -2,7 +2,9 @@
 
 global $App;
 
-session_start();
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 require_once '../../includes/THE_INITIALIZER.php';
 require_once '../../includes/redirect.php';
 
@@ -49,6 +51,7 @@ $profile = true;
                 <div class="md:hidden"><?php require 'nav.php' ?></div>
                 <!-- Main -->
                 <form method="POST" class="container h-auto pl-10 md:pl-0 grid grid-cols-2 gap-10 pr-[8rem] md:pr-0" enctype="multipart/form-data">
+                <?= csrf_field() ?>
                     <div class=" col-span-1">
                         <label for="fname" class="block text-sm font-medium text-gray-700">First Name</label>
                         <input type="text" name="fname" id="fname" value="<?= e($fname) ?>" class="border w-full py-2 px-2" required>
@@ -99,10 +102,7 @@ $profile = true;
                         redirect('profile.php');
                         exit();
                     } else {
-                        echo
-                        "<script>
-                                alert('$msg');
-                            </script>";
+                        echo "<script>alert(" . json_encode($msg, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) . ");</script>";
                     }
                 }
 

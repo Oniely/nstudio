@@ -18,12 +18,26 @@ PASS="Sm0ke-pass!"
 pass() { echo "PASS  $*"; }
 fail() { echo "FAIL  $*"; FAILS=$((FAILS + 1)); }
 
+# Stock checks read the local Docker DB, so they only run against localhost
+dbq() { docker compose exec -T db sh -c 'mysql --default-character-set=utf8mb4 -uroot -p"$MYSQL_ROOT_PASSWORD" -N ecommerce_db 2>/dev/null' <<< "$1"; }
+DB_CHECKS=0
+case "$BASE" in http://localhost*|http://127.0.0.1*) dbq "SELECT 1" > /dev/null 2>&1 && DB_CHECKS=1 ;; esac
+
 # fetch NAME URL [curl args...] -> saves body to $PAGES/NAME, prints status code
 fetch() {
     local name="$1" url="$2"
     shift 2
     echo "$name $url" >> "$WORK/urls.txt"
-    curl -s -o "$PAGES/$name" -w '%{http_code}' -b "$JAR" -c "$JAR" "$@" "$url"
+    curl -s -o "$PAGES/$name" -w '%{http_code}' -b "$JAR" -c "$JAR" -H "X-CSRF-Token: $(cat "$WORK/token" 2>/dev/null)" "$@" "$url"
+    save_token "$PAGES/$name" "$WORK/token"
+}
+
+# Remember the CSRF token from the last page that had one
+save_token() {
+    local t
+    t=$(grep -oE 'name="csrf-token" content="[a-f0-9]+"' "$1" 2>/dev/null | head -1 | sed 's/.*content="//; s/"$//')
+    [ -n "$t" ] && echo "$t" > "$2"
+    return 0
 }
 
 expect_code() {
@@ -82,7 +96,8 @@ code=$(fetch sqli_login2 "$BASE/login.php" --data-urlencode "usernameEmail=demo'
 expect_body sqli_login2 'Incorrect Credentials' "login comment injection rejected"
 fetch sqli_userauth "$BASE/includes/ajax/user_auth.php" -G --data-urlencode "username=' OR '1'='1" > /dev/null
 expect_body sqli_userauth '^false$' "username check injection returns false"
-rm -f "$JAR"
+rm -f "$JAR" "$WORK/token"
+fetch fresh_session "$BASE/login.php" > /dev/null
 
 echo "== Signup and login"
 code=$(fetch signup_post "$BASE/signup.php" -d fname=Smoke -d lname=Tester -d contact=09170000000 \
@@ -119,7 +134,14 @@ colour_value=$(grep -oE 'data-colour-value="[^"]+"' "$PAGES/cart" | head -1 | se
 expect_code 200 "$(fetch edit_cart "$BASE/includes/ajax/edit_cart.php" -G -d action=edit -d "product_id=$product_id" -d "item_id=$item" --data-urlencode "colour_value=$colour_value")" "edit cart variations"
 expect_body edit_cart '<select' "edit cart returns a size picker"
 
+echo "== CSRF"
+code=$(curl -s -o "$PAGES/nocsrf_ajax" -w '%{http_code}' -b "$JAR" -H "X-Requested-With: XMLHttpRequest" "$BASE/includes/ajax/add_to_cart.php" -d action=add_to_cart -d "colour=$colour" -d "size=$size")
+expect_code 403 "$code" "ajax POST without token is refused"
+code=$(curl -s -o "$PAGES/badcsrf_form" -w '%{http_code}' -b "$JAR" "$BASE/includes/payment.php" -d csrf_token=wrong -d "pay=Pay Now")
+expect_code 403 "$code" "form POST with a wrong token is refused"
+
 echo "== Checkout"
+[ "$DB_CHECKS" = 1 ] && stock_before=$(dbq "SELECT quantity FROM product_item WHERE id=$item")
 expect_code 200 "$(fetch checkout "$BASE/views/checkout.php")" "GET checkout"
 code=$(fetch pay "$BASE/includes/payment.php" -d fname=Smoke -d lname=Tester -d "email=$USER1@example.com" \
     --data-urlencode "street_name=12 O'Neil St, Brgy. Uno" -d pcode=1000 -d city=Manila -d "province=Metro Manila" \
@@ -138,10 +160,11 @@ expect_body address "O&#039;Neil" "saved address shown (escaped)"
 expect_code 200 "$(fetch profile "$BASE/views/dashboard/profile.php")" "GET profile"
 
 echo "== Order ownership"
-code=$(curl -s -o /dev/null -w '%{http_code}' -c "$JAR2" -b "$JAR2" "$BASE/signup.php" -d fname=Other -d lname=User -d contact=09170000001 \
+curl -s -o "$WORK/p2" -c "$JAR2" -b "$JAR2" "$BASE/signup.php"; save_token "$WORK/p2" "$WORK/token2"; T2=$(cat "$WORK/token2")
+code=$(curl -s -o /dev/null -w '%{http_code}' -c "$JAR2" -b "$JAR2" -H "X-CSRF-Token: $T2" "$BASE/signup.php" -d fname=Other -d lname=User -d contact=09170000001 \
     -d "username=$USER2" -d "email=$USER2@example.com" -d "password=$PASS" -d "confirmPass=$PASS" -d submit=1)
-curl -s -o /dev/null -c "$JAR2" -b "$JAR2" "$BASE/login.php" -d "usernameEmail=$USER2" -d "password=$PASS" -d submit=1
-other=$(curl -s -b "$JAR2" "$BASE/includes/ajax/cancel_order.php" -d "orderID=$order")
+curl -s -o /dev/null -c "$JAR2" -b "$JAR2" -H "X-CSRF-Token: $T2" "$BASE/login.php" -d "usernameEmail=$USER2" -d "password=$PASS" -d submit=1
+other=$(curl -s -b "$JAR2" -H "X-CSRF-Token: $T2" "$BASE/includes/ajax/cancel_order.php" -d "orderID=$order")
 [ "$other" = "ERROR" ] && pass "another user cannot cancel the order" || fail "another user cancel returned: $other"
 other=$(curl -s -b "$JAR2" "$BASE/includes/ajax/view_more.php?orderID=$order")
 [ -z "$(echo "$other" | tr -d '[:space:]')" ] && pass "another user cannot view the order" || fail "another user can view the order"
@@ -159,6 +182,27 @@ expect_code 200 "$(fetch cancelled "$BASE/includes/ajax/cancelled_products.php")
 expect_body cancelled 'CANCELLED' "order shows as cancelled"
 expect_code 200 "$(fetch purchases2 "$BASE/views/dashboard/purchases.php")" "purchases after cancel"
 expect_body purchases2 'No - To pay items' "to-pay tab is empty"
+fetch cancel_again "$BASE/includes/ajax/cancel_order.php" -d "orderID=$order" > /dev/null
+expect_body cancel_again '^ERROR$' "cancelling twice is refused"
+
+if [ "$DB_CHECKS" = 1 ]; then
+    echo "== Stock"
+    stock_after=$(dbq "SELECT quantity FROM product_item WHERE id=$item")
+    [ "$stock_after" = "$stock_before" ] && pass "stock restored after cancel ($stock_after)" || fail "stock $stock_before before order, $stock_after after cancel"
+    fetch add_cart2 "$BASE/includes/ajax/add_to_cart.php" -d action=add_to_cart -d "colour=$colour" -d "size=$size" > /dev/null
+    fetch checkout2 "$BASE/views/checkout.php" > /dev/null
+    orders_before=$(dbq "SELECT COUNT(*) FROM shop_order_tbl")
+    dbq "UPDATE product_item SET quantity=0 WHERE id=$item"
+    fetch pay_oos "$BASE/includes/payment.php" -d fname=Smoke -d lname=Tester -d "email=$USER1@example.com" \
+        -d "street_name=1 Test St" -d pcode=1000 -d city=Manila -d "province=Metro Manila" \
+        -d country=Philippines -d contact_number=09170000000 -d "payment_method=CASH ON DELIVERY" -d "pay=Pay Now" > /dev/null
+    dbq "UPDATE product_item SET quantity=$stock_before WHERE id=$item"
+    expect_body pay_oos 'out of stock' "checkout refused when stock runs out"
+    orders_after=$(dbq "SELECT COUNT(*) FROM shop_order_tbl")
+    [ "$orders_after" = "$orders_before" ] && pass "no order created when out of stock" || fail "order created despite no stock"
+    fetch cart_oos "$BASE/views/cart.php" > /dev/null
+    grep -q "data-delete-item-id=\"$item\"" "$PAGES/cart_oos" && pass "cart kept after failed checkout" || fail "cart emptied by failed checkout"
+fi
 
 echo "== Asset check"
 if grep -rq '/nstudio/' "$PAGES"; then fail "a page still references /nstudio/"; else pass "no /nstudio/ references in fetched pages"; fi
@@ -210,10 +254,20 @@ if grep -q 'not available right now' "$PAGES/recover_post"; then
     pass "recovery shows the SMTP-not-configured message"
 elif grep -q 'enter_code' "$PAGES/recover_post"; then
     pass "recovery sent a code (SMTP configured)"
+elif grep -q "couldn't send the email" "$PAGES/recover_post"; then
+    pass "recovery shows the send-failed message (SMTP configured but blocked)"
 else
     fail "recovery page did not show the expected message"
 fi
 reject_body recover_post 'Fatal|Uncaught|Warning:' "recovery page has no PHP errors"
+
+echo "== Login rate limit"
+for n in 1 2 3 4 5; do fetch lock_$n "$BASE/login.php" -d "usernameEmail=$USER2" -d "password=wrong$n" -d submit=1 > /dev/null; done
+fetch lock_6 "$BASE/login.php" -d "usernameEmail=$USER2" -d "password=wrong6" -d submit=1 > /dev/null
+expect_body lock_6 'Too many failed attempts' "6th failed login is locked out"
+code=$(fetch lock_good "$BASE/login.php" -d "usernameEmail=$USER2" -d "password=$PASS" -d submit=1)
+expect_code 200 "$code" "correct password is also refused during lockout"
+expect_body lock_good 'Too many failed attempts' "lockout message on correct password"
 
 echo
 echo "Pages saved in $PAGES"

@@ -5,7 +5,9 @@ global $userID;
 
 require_once __DIR__ . '/../includes/config.php';
 
-session_start();
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 
 if (!isset($_SESSION["id"]) || $_SESSION["id"] == null) {
     header('Location: ' . base_path('login.php'));

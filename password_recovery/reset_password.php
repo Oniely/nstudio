@@ -2,7 +2,9 @@
 
 require_once __DIR__ . '/../includes/config.php';
 
-session_start();
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 
 if (empty($_SESSION['from_enter_email'])) {
     header("Location: enter_email.php");
@@ -27,6 +29,7 @@ if (empty($_SESSION['user_id'])) {
                 <img class="w-full h-full object-cover" src="../img/nechma_logo.svg" alt="" />
             </div>
             <form method="POST" class="w-full h-full flex flex-col items-center gap-[1.2rem] text-[14px] text-[#101010]">
+                <?= csrf_field() ?>
                 <h1 class="text-3xl font-semibold text-[#101010] mb-3">Reset Password</h1>
                 <?php
 

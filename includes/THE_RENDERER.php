@@ -53,7 +53,7 @@ class ProductRenderer
 
         if ($type == 'card') {
         ?>
-            <a href="<?= "$product_link" ?>" class="w-3 h-3 border bg-[<?= $row['hex_code'] ?>]"></a>
+            <a href="<?= "$product_link" ?>" class="w-3 h-3 border bg-[<?= e($row['hex_code']) ?>]"></a>
         <?php
         } else if ($type == 'view') {
             if ($row['hex_code'] == "#FFFFFF" || $row['hex_code'] == '#F5F5F5') {
@@ -61,7 +61,7 @@ class ProductRenderer
             }
         ?>
             <a href="<?= base_path("views/product.php?id=$row[product_id]&colour=$row[colour_id]") ?>">
-                <div class="sm:w-6 sm:h-5 md:w-8 md:h-6 w-5 h-4 bg-[<?= $row['hex_code'] ?>] active:border-[3px] active:border-[#cecece] active:border-double hover:border-[2px] hover:border-double <?= $id != null && $row['colour_id'] == $id ? 'border-[3px] border-[#cecece] border-double' : '' ?>"></div>
+                <div class="sm:w-6 sm:h-5 md:w-8 md:h-6 w-5 h-4 bg-[<?= e($row['hex_code']) ?>] active:border-[3px] active:border-[#cecece] active:border-double hover:border-[2px] hover:border-double <?= $id != null && $row['colour_id'] == $id ? 'border-[3px] border-[#cecece] border-double' : '' ?>"></div>
             </a>
         <?php
         }
@@ -82,7 +82,7 @@ class ProductRenderer
                 <div class="overflow-hidden text-[13px] sm:text-[12px] xs:text-[10px] text-ellipsis font-medium">
                     <div class="overflow-hidden">
                         <h3 class="tracking-widest mb-[2px] whitespace-nowrap text-ellipsis overflow-x-hidden">
-                            <?= $row['product_name'] ?>
+                            <?= e($row['product_name']) ?>
                         </h3>
                     </div>
                     <h3 class="tracking-widest before:content-['₱'] before:mr-[-3px]">
@@ -137,7 +137,7 @@ class ProductRenderer
     {
     ?>
         <a class="capitalize text-black" href="<?= base_path("views/search.php?type=$row[id]&category=$row[category]") ?>">
-            <?= $row['type_value'] ?>
+            <?= e($row['type_value']) ?>
         </a>
         <?php
     }
@@ -154,13 +154,13 @@ class ProductRenderer
                         </a>
                     </div>
                     <div class="w-full flex flex-col items-start gap-1 text-start text-[14px]">
-                        <h3 class="[word-spacing:2px] text-[15px] uppercase tracking-tight font-medium"><?= $row['product_name'] ?></h3>
+                        <h3 class="[word-spacing:2px] text-[15px] uppercase tracking-tight font-medium"><?= e($row['product_name']) ?></h3>
                         <div class="editContainer">
-                            <p class="text-gray-400"><?= $row['colour_value'] ?> | <?= $row['size_value'] ?></p>
+                            <p class="text-gray-400"><?= e($row['colour_value']) ?> | <?= e($row['size_value']) ?></p>
                         </div>
                         <div class="flex gap-3">
                             <button class="hidden underline doneBtn">Done</button>
-                            <button data-product-id="<?= $row['product_id'] ?>" data-item-id="<?= $row['product_item_id'] ?>" data-colour-value="<?= $row['colour_value'] ?>" class="underline editItem">Edit</button>
+                            <button data-product-id="<?= $row['product_id'] ?>" data-item-id="<?= $row['product_item_id'] ?>" data-colour-value="<?= e($row['colour_value']) ?>" class="underline editItem">Edit</button>
                             <button data-delete-item-id="<?= $row['product_item_id'] ?>" class="underline removeItem">Remove</button>
                         </div>
                         <div class="hidden md:flex justify-center items-center w-14 border mt-10">
@@ -207,7 +207,7 @@ class ProductRenderer
         <div class="parent-container container min-h-screen pt-[5rem] pb-[1rem] relative md:hidden">
             <div class="flex items-center font-semibold px-[4rem] lgt:px-[2rem]">
                 <a class="after:content-['_/'] after:mx-2" href="<?= base_path() ?>">HOME</a>
-                <a class="after:content-['_/'] after:mx-2" href="<?= base_path(strtolower($row['product_category']) . '.php') ?>"><?= $row['product_category'] ?></a>
+                <a class="after:content-['_/'] after:mx-2" href="<?= base_path(strtolower($row['product_category']) . '.php') ?>"><?= e($row['product_category']) ?></a>
                 <a href="#">VIEW PRODUCT</a>
             </div>
 
@@ -226,7 +226,7 @@ class ProductRenderer
                 </div>
                 <form id="productForm" class="productForm flex flex-col justify-start gap-6 sticky top-12 ml-[4rem] lgt:ml-[2rem] w-[26rem]">
                     <div class="flex flex-col text-xl">
-                        <h1 class="uppercase font-medium"><?= $row['product_name'] ?></h1>
+                        <h1 class="uppercase font-medium"><?= e($row['product_name']) ?></h1>
                         <p class="font-semibold before:content-['₱'] before:font-medium before:mr-[2px]"><?= $row['product_price'] ?></p>
                     </div>
                     <div class="flex flex-col gap-2">
@@ -291,7 +291,7 @@ class ProductRenderer
                         </div>
                         <!-- Dynamic -->
                         <!-- prettier-ignore -->
-                        <div id="desc2" class="desc2 text-sm leading-6 h-[15rem] overflow-y-scroll whitespace-pre-line font-medium"><?= $row['product_description'] ?>,
+                        <div id="desc2" class="desc2 text-sm leading-6 h-[15rem] overflow-y-scroll whitespace-pre-line font-medium"><?= e($row['product_description']) ?>,
 
                             Discover the perfect fusion of comfort and style with our latest fashion essential.
 
@@ -355,9 +355,9 @@ class ProductRenderer
     {
     ?>
         <div class="group relative sm:w-12 sm:h-10 md:w-16 md:h-12 w-10 h-9 border border-black grid place-items-center">
-            <input data-size-id="<?= $row['id'] ?>" class="hidden peer" type="radio" name="size" id="<?= $row['size_value'] ?>" <?= $availableSize ? "" : "disabled" ?> ?>
-            <label class="active:bg-[#303030] active:text-white peer-checked:bg-[#151515] peer-checked:text-white hover:bg-[#151515] hover:text-white peer-disabled:bg-gray-200 text-sm uppercase w-full h-full grid place-items-center cursor-pointer relative" for="<?= $row['size_value'] ?>">
-                <span><?= $row['size_value'] ?></span>
+            <input data-size-id="<?= $row['id'] ?>" class="hidden peer" type="radio" name="size" id="<?= e($row['size_value']) ?>" <?= $availableSize ? "" : "disabled" ?> ?>
+            <label class="active:bg-[#303030] active:text-white peer-checked:bg-[#151515] peer-checked:text-white hover:bg-[#151515] hover:text-white peer-disabled:bg-gray-200 text-sm uppercase w-full h-full grid place-items-center cursor-pointer relative" for="<?= e($row['size_value']) ?>">
+                <span><?= e($row['size_value']) ?></span>
             </label>
             <svg class="w-full h-full absolute hidden peer-disabled:block" viewBox="0 0 10 10" preserveAspectRatio="none">
                 <line x1="0" y1="0" x2="10" y2="10" stroke="black" stroke-width="0.3" />
@@ -373,7 +373,7 @@ class ProductRenderer
         <div class="parent-container container min-h-screen pt-[4rem] pb-[1rem] relative md:block hidden">
             <div class="flex items-center text-sm font-medium px-[4rem] md:px-[2rem] sm:px-[1rem]">
                 <a class="after:content-['_/'] after:mx-2" href="#">HOME</a>
-                <a class="after:content-['_/'] after:mx-2" href="<?= base_path(strtolower($row['product_category']) . '.php') ?>"><?= $row['product_category'] ?></a>
+                <a class="after:content-['_/'] after:mx-2" href="<?= base_path(strtolower($row['product_category']) . '.php') ?>"><?= e($row['product_category']) ?></a>
                 <a href="#">VIEW PRODUCT</a>
             </div>
 
@@ -389,7 +389,7 @@ class ProductRenderer
                     </div>
                 </div>
                 <div class="flex flex-col text-3xl sm:text-xl px-[1rem]">
-                    <h1 class="uppercase font-medium"><?= $row["product_name"] ?></h1>
+                    <h1 class="uppercase font-medium"><?= e($row["product_name"]) ?></h1>
                     <p class="font-semibold before:content-['₱'] before:font-medium before:mr-[2px]"><?= $row["product_price"] ?></p>
                 </div>
                 <div class="flex flex-col gap-2 px-[1rem]">
@@ -438,7 +438,7 @@ class ProductRenderer
                         Free shipping on orders over threshold
                     </div>
                     <!-- prettier-ignore -->
-                    <div id="desc2" class="desc2 text-sm leading-6 h-[15rem] overflow-y-scroll whitespace-pre-line font-medium"><?= $row['product_description'] ?>,
+                    <div id="desc2" class="desc2 text-sm leading-6 h-[15rem] overflow-y-scroll whitespace-pre-line font-medium"><?= e($row['product_description']) ?>,
 
                         Discover the perfect fusion of comfort and style with our latest fashion essential.
 
@@ -465,7 +465,7 @@ class ProductRenderer
                 </div>
                 <div class="flex flex-col gap-5 bg-white sticky bottom-0 pt-2 pb-4 px-[2rem] sm:px-[1rem] border-t">
                     <div class="flex justify-between text-sm">
-                        <p class="font-medium uppercase"><?= $row['product_name'] ?></p>
+                        <p class="font-medium uppercase"><?= e($row['product_name']) ?></p>
                         <p class="font-semibold before:content-['₱'] before:font-medium before:mr-[2px]"><?= $row['product_price'] ?></p>
                     </div>
                     <div class="w-full h-[2.5rem] border border-[#101010]">
@@ -790,8 +790,8 @@ class ProductRenderer
                     <span class="absolute -top-1 -right-1 w-5 bg-red-300 text-center text-sm rounded-full"><?= $row['cart_quantity'] ?></span>
                 </div>
                 <div class="w-full flex flex-col items-start gap-1 text-start text-[14px]">
-                    <h3 class="text-[15px]"><?= $row['product_name'] ?></h3>
-                    <p class="text-gray-400"><?= $row['colour_value'] ?> | <?= $row['size_value'] ?></p>
+                    <h3 class="text-[15px]"><?= e($row['product_name']) ?></h3>
+                    <p class="text-gray-400"><?= e($row['colour_value']) ?> | <?= e($row['size_value']) ?></p>
                 </div>
             </div>
 
@@ -822,8 +822,8 @@ class ProductRenderer
                     <span class="absolute -top-1 -right-1 w-5 bg-red-300 text-center text-sm rounded-full">1</span>
                 </div>
                 <div class="w-full flex flex-col items-start gap-1 text-start text-[14px]">
-                    <h3 class="text-[15px]"><?= $row['product_name'] ?></h3>
-                    <p class="text-gray-400"><?= $row['colour_value'] ?> | <?= $row['size_value'] ?></p>
+                    <h3 class="text-[15px]"><?= e($row['product_name']) ?></h3>
+                    <p class="text-gray-400"><?= e($row['colour_value']) ?> | <?= e($row['size_value']) ?></p>
                 </div>
             </div>
 

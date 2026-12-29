@@ -2,7 +2,9 @@
 
 global $App;
 
-session_start();
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 require_once '../includes/THE_INITIALIZER.php';
 
 $product_id = (int) ($_GET['id'] ?? 0);

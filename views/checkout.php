@@ -2,7 +2,9 @@
 
 global $App;
 
-session_start();
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 require_once '../includes/THE_INITIALIZER.php';
 
 require_once "../includes/connection.php";
@@ -138,11 +140,12 @@ $provinceOptions = array(
     <main class="min-h-screen animate__animated fadeIn">
         <div class="container max-w-full min-h-screen py-[4rem] md:pt-[4rem] px-[3rem] md:px-[2rem] sm:px-[1rem] flex flex-row md:flex-col-reverse relative">
             <form action="<?= base_path('includes/payment.php') ?>" method="POST" class="w-full flex flex-col items-center p-3 pr-5 md:pr-1 md:p-1 md:mt-[2rem]">
+                <?= csrf_field() ?>
                 <div class="flex flex-col w-full">
                     <div class="flex flex-col">
                         <h1 class="text-3xl font-medium">Contact</h1>
                         <div class="relative z-0 w-full mb-5 mt-5 group border rounded">
-                            <input value="<?= e($email ?? '') ?>" name="email" type="email" class="block py-3 px-1 w-full text-sm text-[#101010] bg-transparent border-0 border-gray-300 appearance-none focus:outline-none focus:ring-0 focus:border-blue-600 peer" placeholder=" " require_onced />
+                            <input value="<?= e($email ?? '') ?>" name="email" type="email" class="block py-3 px-1 w-full text-sm text-[#101010] bg-transparent border-0 border-gray-300 appearance-none focus:outline-none focus:ring-0 focus:border-blue-600 peer" placeholder=" " required />
                             <label class="peer-focus:font-medium absolute text-sm text-gray-500 bg-white duration-300 transform -translate-y-6 scale-75 top-3 left-1 -z-10 origin-[0] peer-focus:start-0 rtl:peer-focus:translate-x-1/4 rtl:peer-focus:left-auto peer-focus:text-blue-600 peer-placeholder-shown:scale-100 peer-placeholder-shown:translate-y-0 peer-focus:scale-75 peer-focus:-translate-y-6">Email address</label>
                         </div>
 
@@ -150,7 +153,7 @@ $provinceOptions = array(
                             <h1 class="text-3xl font-medium">Delivery</h1>
 
                             <div class="relative z-0 w-full mb-5 mt-5 group border rounded">
-                                <select name="country" class="block py-3 px-1 w-full text-sm text-[#101010] bg-transparent border-0 border-gray-300 appearance-none focus:outline-none focus:ring-0 focus:border-blue-600 peer" placeholder=" " require_onced>
+                                <select name="country" class="block py-3 px-1 w-full text-sm text-[#101010] bg-transparent border-0 border-gray-300 appearance-none focus:outline-none focus:ring-0 focus:border-blue-600 peer" placeholder=" " required>
                                     <option value="Philippines" selected>
                                         Philippines
                                     </option>
@@ -160,33 +163,33 @@ $provinceOptions = array(
 
                             <div class="flex flex-row gap-8">
                                 <div class="relative z-0 w-full mb-5 mt-3 group border rounded">
-                                    <input value="<?= e($fname ?? '') ?>" name="fname" type="text" class="block py-3 px-1 w-full text-sm text-[#101010] bg-transparent border-0 border-gray-300 appearance-none focus:outline-none focus:ring-0 focus:border-blue-600 peer" placeholder=" " require_onced />
+                                    <input value="<?= e($fname ?? '') ?>" name="fname" type="text" class="block py-3 px-1 w-full text-sm text-[#101010] bg-transparent border-0 border-gray-300 appearance-none focus:outline-none focus:ring-0 focus:border-blue-600 peer" placeholder=" " required />
                                     <label class="peer-focus:font-medium absolute text-sm text-gray-500 bg-white duration-300 transform -translate-y-6 scale-75 top-3 left-1 -z-10 origin-[0] peer-focus:start-0 rtl:peer-focus:translate-x-1/4 rtl:peer-focus:left-auto peer-focus:text-blue-600 peer-placeholder-shown:scale-100 peer-placeholder-shown:translate-y-0 peer-focus:scale-75 peer-focus:-translate-y-6">First Name</label>
                                 </div>
                                 <div class="relative z-0 w-full mb-5 mt-3 group border rounded">
-                                    <input value="<?= e($lname ?? '') ?>" name="lname" type="text" class="block py-3 px-1 w-full text-sm text-[#101010] bg-transparent border-0 border-gray-300 appearance-none focus:outline-none focus:ring-0 focus:border-blue-600 peer" placeholder=" " require_onced />
+                                    <input value="<?= e($lname ?? '') ?>" name="lname" type="text" class="block py-3 px-1 w-full text-sm text-[#101010] bg-transparent border-0 border-gray-300 appearance-none focus:outline-none focus:ring-0 focus:border-blue-600 peer" placeholder=" " required />
                                     <label class="peer-focus:font-medium absolute text-sm text-gray-500 bg-white duration-300 transform -translate-y-6 scale-75 top-3 left-1 -z-10 origin-[0] peer-focus:start-0 rtl:peer-focus:translate-x-1/4 rtl:peer-focus:left-auto peer-focus:text-blue-600 peer-placeholder-shown:scale-100 peer-placeholder-shown:translate-y-0 peer-focus:scale-75 peer-focus:-translate-y-6">Last Name</label>
                                 </div>
                             </div>
 
                             <div class="relative z-0 w-full mb-5 mt-3 group border rounded text-ellipsis">
-                                <input value="<?= e($street_name ?? '') ?>" name="street_name" type="text" class="block py-3 px-1 w-full text-sm text-[#101010] bg-transparent border-0 border-gray-300 appearance-none focus:outline-none focus:ring-0 focus:border-blue-600 peer" placeholder=" " require_onced />
+                                <input value="<?= e($street_name ?? '') ?>" name="street_name" type="text" class="block py-3 px-1 w-full text-sm text-[#101010] bg-transparent border-0 border-gray-300 appearance-none focus:outline-none focus:ring-0 focus:border-blue-600 peer" placeholder=" " required />
                                 <label class="peer-focus:font-medium absolute text-sm text-gray-500 bg-white duration-300 transform -translate-y-6 scale-75 top-3 left-1 -z-10 origin-[0] peer-focus:start-0 rtl:peer-focus:translate-x-1/4 rtl:peer-focus:left-auto peer-focus:text-blue-600 peer-placeholder-shown:scale-100 peer-placeholder-shown:translate-y-0 peer-focus:scale-75 peer-focus:-translate-y-6 whitespace-nowrap overflowx text-ellipsis">(Address/Street Name/Building/House Number, Subdivision/Village, Barangay, City)</label>
                             </div>
 
                             <div class="flex flex-row gap-8">
                                 <div class="relative z-0 w-full mb-5 mt-3 group border rounded">
-                                    <input value="<?= e($pcode ?? '') ?>" name="pcode" type="text" class="block py-3 px-1 w-full text-sm text-[#101010] bg-transparent border-0 border-gray-300 appearance-none focus:outline-none focus:ring-0 focus:border-blue-600 peer" placeholder=" " require_onced />
+                                    <input value="<?= e($pcode ?? '') ?>" name="pcode" type="text" class="block py-3 px-1 w-full text-sm text-[#101010] bg-transparent border-0 border-gray-300 appearance-none focus:outline-none focus:ring-0 focus:border-blue-600 peer" placeholder=" " required />
                                     <label class="peer-focus:font-medium absolute text-sm text-gray-500 bg-white duration-300 transform -translate-y-6 scale-75 top-3 left-1 -z-10 origin-[0] peer-focus:start-0 rtl:peer-focus:translate-x-1/4 rtl:peer-focus:left-auto peer-focus:text-blue-600 peer-placeholder-shown:scale-100 peer-placeholder-shown:translate-y-0 peer-focus:scale-75 peer-focus:-translate-y-6">Postal code</label>
                                 </div>
                                 <div class="relative z-0 w-full mb-5 mt-3 group border rounded">
-                                    <input value="<?= e($city ?? '') ?>" name="city" type="text" class="block py-3 px-1 w-full text-sm text-[#101010] bg-transparent border-0 border-gray-300 appearance-none focus:outline-none focus:ring-0 focus:border-blue-600 peer" placeholder=" " require_onced />
+                                    <input value="<?= e($city ?? '') ?>" name="city" type="text" class="block py-3 px-1 w-full text-sm text-[#101010] bg-transparent border-0 border-gray-300 appearance-none focus:outline-none focus:ring-0 focus:border-blue-600 peer" placeholder=" " required />
                                     <label class="peer-focus:font-medium absolute text-sm text-gray-500 bg-white duration-300 transform -translate-y-6 scale-75 top-3 left-1 -z-10 origin-[0] peer-focus:start-0 rtl:peer-focus:translate-x-1/4 rtl:peer-focus:left-auto peer-focus:text-blue-600 peer-placeholder-shown:scale-100 peer-placeholder-shown:translate-y-0 peer-focus:scale-75 peer-focus:-translate-y-6">City</label>
                                 </div>
                             </div>
 
                             <div class="relative z-0 w-full mb-5 mt-3 group border rounded">
-                                <select value="<?= e($province ?? '') ?>" name="province" class="block py-3 px-1 w-full text-sm text-[#101010] bg-transparent border-0 border-gray-300 appearance-none focus:outline-none focus:ring-0 focus:border-blue-600 peer" require_onced>
+                                <select value="<?= e($province ?? '') ?>" name="province" class="block py-3 px-1 w-full text-sm text-[#101010] bg-transparent border-0 border-gray-300 appearance-none focus:outline-none focus:ring-0 focus:border-blue-600 peer" required>
                                     <option value="" disabled hidden <?= @$province ? 'selected' : '' ?>>- Select your province -</option>
                                     <?php foreach ($provinceOptions as $pOption) : ?>
                                         <option value="<?php echo $pOption; ?>" <?= (isset($province) && $province == $pOption) ? 'selected' : '' ?>>
@@ -199,7 +202,7 @@ $provinceOptions = array(
                             </div>
 
                             <div class="relative z-0 w-full mb-5 mt-3 group border rounded">
-                                <input value="<?= e($contact_number ?? '') ?>" name="contact_number" type="text" class="block py-3 px-1 w-full text-sm text-[#101010] bg-transparent border-0 border-gray-300 appearance-none focus:outline-none focus:ring-0 focus:border-blue-600 peer" placeholder=" " require_onced />
+                                <input value="<?= e($contact_number ?? '') ?>" name="contact_number" type="text" class="block py-3 px-1 w-full text-sm text-[#101010] bg-transparent border-0 border-gray-300 appearance-none focus:outline-none focus:ring-0 focus:border-blue-600 peer" placeholder=" " required />
                                 <label class="peer-focus:font-medium absolute text-sm text-gray-500 bg-white duration-300 transform -translate-y-6 scale-75 top-3 left-1 -z-10 origin-[0] peer-focus:start-0 rtl:peer-focus:translate-x-1/4 rtl:peer-focus:left-auto peer-focus:text-blue-600 peer-placeholder-shown:scale-100 peer-placeholder-shown:translate-y-0 peer-focus:scale-75 peer-focus:-translate-y-6">Phone</label>
                             </div>
                             <div class="flex items-center ps-4 border border-gray-200 rounded text-[15px]">
@@ -224,19 +227,19 @@ $provinceOptions = array(
                     <ul class="items-center w-full text-sm font-medium text-white bg-white border border-gray-200 rounded-lg flex text-[15px]">
                         <li class="w-full border-gray-200 border-b-0 border-r ">
                             <div class="flex items-center ps-3">
-                                <input id="CASH ON DELIVERY" type="radio" value="CASH ON DELIVERY" name="payment_method" class="w-4 h-4 cursor-pointer text-blue-600 bg-gray-100 border-gray-300 focus:ring-blue-500" require_onced>
+                                <input id="CASH ON DELIVERY" type="radio" value="CASH ON DELIVERY" name="payment_method" class="w-4 h-4 cursor-pointer text-blue-600 bg-gray-100 border-gray-300 focus:ring-blue-500" required>
                                 <label for="CASH ON DELIVERY" class="w-full h-full py-4 ms-2 text-[#101010] cursor-pointer">Cash on Delivery</label>
                             </div>
                         </li>
                         <li class="w-full border-gray-200 border-b-0 border-r ">
                             <div class="flex items-center ps-3">
-                                <input id="GCASH" type="radio" value="GCASH" name="payment_method" class="w-4 h-4 cursor-pointer text-blue-600 bg-gray-100 border-gray-300 focus:ring-blue-500" require_onced>
+                                <input id="GCASH" type="radio" value="GCASH" name="payment_method" class="w-4 h-4 cursor-pointer text-blue-600 bg-gray-100 border-gray-300 focus:ring-blue-500" required>
                                 <label for="GCASH" class="w-full h-full py-4 ms-2 text-[#101010] cursor-pointer">GCash</label>
                             </div>
                         </li>
                         <li class="w-full border-gray-200 border-b-0">
                             <div class="flex items-center ps-3">
-                                <input id="CREDIT" type="radio" value="CREDIT CARD" name="payment_method" class="w-4 h-4 cursor-pointer text-blue-600 bg-gray-100 border-gray-300 focus:ring-blue-500" require_onced>
+                                <input id="CREDIT" type="radio" value="CREDIT CARD" name="payment_method" class="w-4 h-4 cursor-pointer text-blue-600 bg-gray-100 border-gray-300 focus:ring-blue-500" required>
                                 <label for="CREDIT" class="w-full h-full py-4 ms-2 text-[#101010] cursor-pointer">Credit Card</label>
                             </div>
                         </li>

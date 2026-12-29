@@ -1,6 +1,8 @@
 <?php
 
-session_start();
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 
 require "../connection.php";
 
@@ -13,45 +15,31 @@ if (isset($_SESSION['id']) && $_SESSION['id'] !== "") {
 
 if ($_SERVER['REQUEST_METHOD'] == "POST") {
     if (isset($_POST['orderID'])) {
-        $order_id = $_POST['orderID'];
+        $order_id = (int) $_POST['orderID'];
+        $cancel = "CANCELLED";
 
-        $sql = 'SELECT
-                shop_order_tbl.*,
-                order_line_tbl.quantity,
-                order_line_tbl.product_item_id
-                FROM
-                shop_order_tbl
-                JOIN order_line_tbl ON order_line_tbl.order_id = shop_order_tbl.id
-                WHERE
-                shop_order_tbl.id = ? AND shop_order_tbl.user_id = ? AND order_status = \'TO PAY\'';
+        // Claim the order first so a double click can't restore stock twice
+        $conn->begin_transaction();
+        try {
+            $claim = $conn->prepare("UPDATE shop_order_tbl SET order_status = ? WHERE id = ? AND user_id = ? AND order_status = 'TO PAY'");
+            $claim->bind_param('sii', $cancel, $order_id, $userID);
+            $claim->execute();
 
-        $query = $conn->prepare($sql);
-        $query->bind_param('ii', $order_id, $userID);
-        $query->execute();
+            if ($claim->affected_rows !== 1) {
+                $conn->rollback();
+                echo "ERROR";
+                exit();
+            }
 
-        $result = $query->get_result();
+            $restore = $conn->prepare("UPDATE product_item JOIN order_line_tbl ON order_line_tbl.product_item_id = product_item.id SET product_item.quantity = product_item.quantity + order_line_tbl.quantity WHERE order_line_tbl.order_id = ?");
+            $restore->bind_param('i', $order_id);
+            $restore->execute();
 
-        if ($result && $result->num_rows > 0) {
-            while ($row = $result->fetch_assoc()) :
-                $cancel = "CANCELLED";
-                $order_id = $row['id'];
-                $product_item_id = $row['product_item_id'];
-                $backQuantity = $row['quantity'];
-
-                $sql = "UPDATE shop_order_tbl SET order_status = ? WHERE id = ?";
-                $sql2 = "UPDATE product_item SET quantity = quantity + ? WHERE id = ?";
-
-                $query1 = $conn->prepare($sql);
-                $query1->bind_param('si', $cancel, $order_id);
-
-                $query2 = $conn->prepare($sql2);
-                $query2->bind_param('ii', $backQuantity, $product_item_id);
-
-                $query1->execute();
-                $query2->execute();
-            endwhile;
+            $conn->commit();
             echo "SUCCESS";
-        } else {
+        } catch (mysqli_sql_exception $ex) {
+            $conn->rollback();
+            error_log('Cancel order failed: ' . $ex->getMessage());
             echo "ERROR";
         }
     } else {

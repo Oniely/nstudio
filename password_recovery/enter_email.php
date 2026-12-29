@@ -1,6 +1,8 @@
 <?php
 
-session_start();
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 
 ?>
 
@@ -15,6 +17,7 @@ session_start();
                 <img class="w-full h-full object-cover" src="../img/nechma_logo.svg" alt="" />
             </div>
             <form method="POST" class="w-full h-full flex flex-col items-center gap-[1.2rem] text-[14px] text-[#101010]">
+                <?= csrf_field() ?>
                 <h1 class="text-3xl font-semibold text-[#101010] mb-3">Forgot Password</h1>
                 <?php
 
@@ -45,10 +48,15 @@ session_start();
                                 echo "<span class='err'>Something went wrong. Token.</span>";
                             }
                         } else {
-                            echo "<span class='err'>Something went wrong. Send Email.</span>";
+                            echo "<span class='err'>We couldn't send the email right now. Please try again later.</span>";
                         }
                     } else {
-                        echo "<span class='err'>Email not found.</span>";
+                        // Same next step as a real account, so the form doesn't reveal which emails exist
+                        $_SESSION['from_enter_email'] = true;
+                        $_SESSION['recovery_email'] = $email;
+                        $_SESSION['otp_attempts'] = 0;
+                        header("Location: enter_code.php");
+                        exit;
                     }
                 }
 

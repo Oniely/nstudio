@@ -2,7 +2,9 @@
 
 require_once __DIR__ . '/includes/config.php';
 
-session_start();
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 
 if (isset($_SESSION["id"]) && $_SESSION["id"] !== "") {
     header('Location: ' . base_path());
@@ -30,18 +32,24 @@ $Auth = new Auth($db);
                 <img class="w-full h-full object-cover" src="./img/nechma_logo.svg" alt="" />
             </div>
             <form method="POST" class="w-full h-full flex flex-col items-center gap-[1.2rem] text-[14px] text-[#101010]">
+                <?= csrf_field() ?>
                 <?php
 
                 include_once "./includes/auth.php";
 
                 if (isset($_POST['submit'])) {
-                    $usernameEmail = $_POST['usernameEmail'];
-                    $passw = $_POST['password'];
+                    $usernameEmail = (string) ($_POST['usernameEmail'] ?? '');
+                    $passw = (string) ($_POST['password'] ?? '');
+                    $ip = Auth::clientIp();
 
-                    if ($Auth->loginAuth($usernameEmail, $passw)) {
+                    if ($Auth->isLoginLocked($usernameEmail, $ip)) {
+                        echo "<span class='err'>Too many failed attempts. Please wait 15 minutes and try again.</span>";
+                    } elseif ($Auth->loginAuth($usernameEmail, $passw)) {
+                        $Auth->clearLoginFailures($usernameEmail, $ip);
                         header('Location: index.php');
                         exit;
                     } else {
+                        $Auth->recordLoginFailure($usernameEmail, $ip);
                         echo "<span class='err'>Incorrect Credentials.</span>";
                     }
                 }

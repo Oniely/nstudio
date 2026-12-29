@@ -3,7 +3,9 @@
 global $conn;
 global $App;
 
-session_start();
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 require_once '../../includes/THE_INITIALIZER.php';
 
 require '../../includes/connection.php';
@@ -160,6 +162,7 @@ $address = true;
                                         </div>
                                         <!-- Modal body -->
                                         <form class="p-4 md:p-5" method="POST">
+                <?= csrf_field() ?>
                                             <div class="grid gap-4 mb-4 grid-cols-2">
                                                 <div class="col-span-2">
                                                     <label for="country" class="block mb-2 text-sm font-medium text-black">Country</label>

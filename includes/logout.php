@@ -2,7 +2,9 @@
 
 require_once __DIR__ . '/config.php';
 
-session_start();
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 
 session_unset();
 session_destroy();
